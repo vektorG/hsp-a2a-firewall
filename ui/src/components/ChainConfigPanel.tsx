@@ -29,7 +29,9 @@ export function ChainConfigPanel({ config, mode }: ChainConfigPanelProps) {
     <div className="chain-config">
       <h3>Chain configuration</h3>
       <p className="panel-note">
-        Values returned by get_chain_config for the selected profile.
+        {mode === 'static'
+          ? 'Recorded values. Rows marked fixture are not live.'
+          : 'Values returned by get_chain_config for the selected profile.'}
       </p>
 
       <table className="chain-table">

@@ -352,7 +352,10 @@ export default function App() {
             </label>
             <select
               id="chain-select"
+              name="chain"
               className="chain-select"
+              aria-label="Chain"
+              title="Switch chain"
               value={config?.activeProfile ?? ''}
               disabled={switching || !config}
               onChange={(event) => {
@@ -394,7 +397,10 @@ export default function App() {
             </div>
 
             <div className="hero-panel" aria-label="Tampered quote result">
-              <p className="hero-panel-head">Tampered quote</p>
+              <div className="hero-panel-head">
+                <p className="hero-panel-kicker">Recorded run</p>
+                <p className="hero-panel-title">Tampered quote</p>
+              </div>
               <dl className="def-list">
                 <div className="def-row">
                   <dt>Approved intent</dt>
@@ -448,7 +454,7 @@ export default function App() {
 
         <section id="policy" className="section">
           <div className="wrap">
-            <div className="section-head">
+            <div className="section-head policy-head">
               <h2>Policy</h2>
               <p className="section-note">
                 Edit the spend limits, then inspect the chain values the server

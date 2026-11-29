@@ -17,6 +17,60 @@ const TRACE_SCENARIOS: Array<{ id: ScenarioId; label: string }> = [
   { id: 'over-limit', label: 'Daily limit' },
 ];
 
+const LIVE_EVIDENCE_FILES = import.meta.glob(
+  '../../../data/live-evidence.json',
+  { eager: true, import: 'default' },
+) as Record<string, unknown>;
+
+interface LivePaymentEvidence {
+  txHash: string;
+  explorerUrl?: string;
+}
+
+function firstString(
+  source: Record<string, unknown>,
+  keys: string[],
+): string | undefined {
+  for (const key of keys) {
+    const value = source[key];
+    if (typeof value === 'string' && value.trim()) {
+      return value.trim();
+    }
+  }
+  return undefined;
+}
+
+function readLivePayment(value: unknown): LivePaymentEvidence | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+
+  const txHash = firstString(value, [
+    'txHash',
+    'tx_hash',
+    'transactionHash',
+    'transaction_hash',
+    'txSignature',
+    'tx_signature',
+    'hash',
+  ]);
+  if (!txHash || !/^0x[0-9a-fA-F]{64}$/.test(txHash)) {
+    return null;
+  }
+
+  const explorerUrl = firstString(value, [
+    'explorerUrl',
+    'explorer_url',
+    'txUrl',
+    'tx_url',
+    'url',
+  ]);
+
+  return { txHash, explorerUrl };
+}
+
+const LIVE_PAYMENT = readLivePayment(Object.values(LIVE_EVIDENCE_FILES)[0]);
+
 interface TracePanelProps {
   record: PaymentRecord | null;
   activeScenario: ScenarioId | undefined;
@@ -204,6 +258,34 @@ function Evidence({ record }: { record: PaymentRecord }) {
   );
 }
 
+function LivePayment({
+  evidence,
+  href,
+}: {
+  evidence: LivePaymentEvidence;
+  href: string;
+}) {
+  return (
+    <div className="live-payment">
+      <h3>Live payment</h3>
+      <dl className="live-payment-list">
+        <dt>Transaction</dt>
+        <dd>
+          <a
+            className="hash"
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            title={evidence.txHash}
+          >
+            {shortHash(evidence.txHash, 12, 10)}
+          </a>
+        </dd>
+      </dl>
+    </div>
+  );
+}
+
 export function TracePanel({
   record,
   activeScenario,
@@ -226,6 +308,15 @@ export function TracePanel({
     tabRefs.current[next]?.focus();
     onSelect(TRACE_SCENARIOS[next].id);
   }
+
+  const liveExplorer = LIVE_PAYMENT?.explorerUrl;
+  const liveHref =
+    LIVE_PAYMENT &&
+    (liveExplorer && /^https?:\/\//.test(liveExplorer)
+      ? liveExplorer
+      : record
+        ? `${record.chain.explorer_tx_url}${LIVE_PAYMENT.txHash}`
+        : undefined);
 
   return (
     <>
@@ -296,6 +387,10 @@ export function TracePanel({
         </div>
         {record ? <Evidence record={record} /> : null}
       </div>
+
+      {LIVE_PAYMENT && liveHref ? (
+        <LivePayment evidence={LIVE_PAYMENT} href={liveHref} />
+      ) : null}
     </>
   );
 }
