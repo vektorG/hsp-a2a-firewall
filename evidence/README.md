@@ -39,10 +39,10 @@ Location: [`telegram/`](./telegram)
 
 | item | hash / address | explorer |
 | --- | --- | --- |
-| ReceiptRegistry (HSK testnet 133) | `0x5a2e50040dd7242231ee593cf61f5d34e15ef121` | https://explorer.testnet.hsk.xyz/address/0x5a2e50040dd7242231ee593cf61f5d34e15ef121 |
-| Registry deploy tx | `0xddec5941b902b99f7139338ac79562d261d6762230f327d4d88bfcb56c5e623f` | https://explorer.testnet.hsk.xyz/tx/0xddec5941b902b99f7139338ac79562d261d6762230f327d4d88bfcb56c5e623f |
-| Live payment tx | _pending live allowlisted run_ | — |
-| Receipt tx | _pending live allowlisted run_ | — |
+| ReceiptRegistry (HSK testnet 133) | `0x5a2e50040dd7242231ee593cf61f5d34e15ef121` | https://testnet-explorer.hsk.xyz/address/0x5a2e50040dd7242231ee593cf61f5d34e15ef121 |
+| Registry deploy tx | `0xddec5941b902b99f7139338ac79562d261d6762230f327d4d88bfcb56c5e623f` | https://testnet-explorer.hsk.xyz/tx/0xddec5941b902b99f7139338ac79562d261d6762230f327d4d88bfcb56c5e623f |
+| Live payment tx (Sepolia, USDC) | `0xb1abecfc10be03f229acc5270c7649c43c7d2e24b4aae1d09379a1a0fa522101` | https://sepolia.etherscan.io/tx/0xb1abecfc10be03f229acc5270c7649c43c7d2e24b4aae1d09379a1a0fa522101 |
+| Live receipt tx (HSK 133) | `0xe8bcf1c8c4bccf605c1acf11126940f6be22123a9414f49f2c80964ca2cf55ed` | https://testnet-explorer.hsk.xyz/tx/0xe8bcf1c8c4bccf605c1acf11126940f6be22123a9414f49f2c80964ca2cf55ed |
 
 Deployment metadata: [`../deployments/133.json`](../deployments/133.json)
 
@@ -50,7 +50,7 @@ Deployment metadata: [`../deployments/133.json`](../deployments/133.json)
 
 ```bash
 npm install
-npm test                        # 61 passing
+npm test                        # 62 passing
 npm run demo-payment -- --mock  # writes data/demo-trace.json, mode=mock
 npm run serve:trace             # open the trace UI
 ```

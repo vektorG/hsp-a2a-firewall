@@ -12,13 +12,13 @@ interface DemoControlsProps {
 }
 
 const SCENARIO_SLUG: Record<ScenarioId, string> = {
-  happy: '01-happy',
-  'malicious-invoice': '02-malicious-invoice',
-  'over-limit': '03-over-limit',
-  'untrusted-merchant': '04-untrusted-merchant',
-  'tampered-quote': '05-tampered-quote',
-  'quote-expired-requote': '06-quote-expired',
-  timeout: '07-timeout',
+  happy: 'happy',
+  'malicious-invoice': 'malicious-invoice',
+  'over-limit': 'over-limit',
+  'untrusted-merchant': 'untrusted-merchant',
+  'tampered-quote': 'tampered-quote',
+  'quote-expired-requote': 'quote-expired',
+  timeout: 'timeout',
 };
 
 function scenarioTitle(label: string): string {

@@ -16,6 +16,8 @@ export const RECEIPT_REGISTRY_ADDRESS =
 export const RECEIPT_DEPLOY_TX =
   '0xddec5941b902b99f7139338ac79562d261d6762230f327d4d88bfcb56c5e623f';
 export const RECEIPT_DEPLOYED_AT = '2026-11-26T06:46:57.868Z';
+export const LIVE_PERMIT2_SPENDER =
+  '0x85Afd346143690AFbEc392524A8bae1e9ea8f500';
 
 const PROFILE_SUMMARIES = [
   {
@@ -44,14 +46,14 @@ const CHAINS: Record<ProfileId, ChainConfig> = {
       name: 'USD Coin',
       decimals: 6,
     },
-    permit2: '0x2222222222222222222222222222222222222222',
-    explorer_url: 'https://testnet-explorer.hskchain.net',
+    permit2: LIVE_PERMIT2_SPENDER,
+    explorer_url: 'https://testnet-explorer.hsk.xyz',
     payment_protocol: 'EIP-3009',
     gas_fee_advanced: true,
     profile_id: 'hsk-testnet',
     profile_label: 'HSK Testnet',
-    explorer_tx_url: 'https://testnet-explorer.hskchain.net/tx/',
-    explorer_address_url: 'https://testnet-explorer.hskchain.net/address/',
+    explorer_tx_url: 'https://testnet-explorer.hsk.xyz/tx/',
+    explorer_address_url: 'https://testnet-explorer.hsk.xyz/address/',
   },
   sepolia: {
     chain_id: 11155111,
@@ -62,7 +64,7 @@ const CHAINS: Record<ProfileId, ChainConfig> = {
       name: 'USD Coin',
       decimals: 6,
     },
-    permit2: '0x2222222222222222222222222222222222222222',
+    permit2: LIVE_PERMIT2_SPENDER,
     explorer_url: 'https://sepolia.etherscan.io',
     payment_protocol: 'EIP-3009',
     gas_fee_advanced: false,
@@ -77,8 +79,8 @@ export const STATIC_RECEIPT: ReceiptConfig = {
   chainName: 'HSK Chain',
   chainId: 133,
   registryAddress: RECEIPT_REGISTRY_ADDRESS,
-  explorerUrl: 'https://testnet-explorer.hskchain.net',
-  explorerTxUrl: 'https://testnet-explorer.hskchain.net/tx/',
+  explorerUrl: 'https://testnet-explorer.hsk.xyz',
+  explorerTxUrl: 'https://testnet-explorer.hsk.xyz/tx/',
   deploymentTxHash: RECEIPT_DEPLOY_TX,
   deployedAt: RECEIPT_DEPLOYED_AT,
 };
@@ -99,7 +101,7 @@ const STATIC_SCENARIOS: ScenarioSummary[] = [
   },
   {
     id: 'tampered-quote',
-    label: '05-tampered-quote · Tampered quote',
+    label: '02-tampered-quote · Tampered quote',
     note: 'Server inflates the amount pre-sign. POLICY_MISMATCH stops it before the signer.',
     verdict: 'blocked',
   },
@@ -428,7 +430,7 @@ export const STATIC_PAYMENTS: PaymentRecord[] = [
     receiptExplorerUrl: `${STATIC_RECEIPT.explorerTxUrl}${HAPPY_RECEIPT_TX}`,
   },
   {
-    id: '05-tampered-quote',
+    id: '02-tampered-quote',
     scenario: 'tampered-quote',
     label: 'Tampered quote',
     note: 'Server inflates the amount and swaps the recipient pre-sign.',

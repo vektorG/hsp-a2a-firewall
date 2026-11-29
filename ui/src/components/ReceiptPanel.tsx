@@ -64,9 +64,9 @@ export function ReceiptPanel({ record }: { record: PaymentRecord | null }) {
       <div className="space-y-4">
         <div className="rounded-md border border-warning/30 bg-warning/10 px-3 py-2.5 text-xs leading-relaxed text-warning">
           <span className="font-semibold">Note.</span> Payment and receipt
-          hashes are deterministic mock fixtures (HSP QA IP access pending), so
-          they are badged MOCK FIXTURE and never hyperlinked. The
-          AgentReceiptRegistry deployment below is a real on-chain transaction.
+          hashes in this static trace are deterministic mock fixtures, so they
+          are badged MOCK FIXTURE and never hyperlinked. The AgentReceiptRegistry
+          deployment below is a real on-chain transaction.
         </div>
 
         {!record ? (

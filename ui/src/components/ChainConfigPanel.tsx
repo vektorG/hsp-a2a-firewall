@@ -7,6 +7,7 @@ import { Panel, Tag } from './Panel';
 interface ChainConfigPanelProps {
   config: ServerConfig;
   switching: boolean;
+  mode?: 'live' | 'static';
   onSwitchProfile: (profile: ProfileId) => void;
 }
 
@@ -50,6 +51,7 @@ function BoolBadge({ value }: { value: boolean | undefined }) {
 export function ChainConfigPanel({
   config,
   switching,
+  mode = 'live',
   onSwitchProfile,
 }: ChainConfigPanelProps) {
   const chain = config.chain;
@@ -60,9 +62,21 @@ export function ChainConfigPanel({
   return (
     <Panel
       title="Runtime chain configuration"
-      subtitle="Every value is returned by the server's get_chain_config()."
+      subtitle={
+        mode === 'static'
+          ? 'Recorded fixture data. Permit2 shows the live HSP QA spender, not placeholder data.'
+          : "Every value is returned by the server's get_chain_config()."
+      }
       actions={<Tag mono>{chain.profile_id}</Tag>}
     >
+      {mode === 'static' ? (
+        <div className="mb-4 rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning">
+          <span className="font-semibold">Static trace demo.</span> Chain and
+          token values are recorded fixtures. The Permit2 address is the live
+          HSP QA <span className="font-mono">permit2_spender</span>, clearly
+          marked below.
+        </div>
+      ) : null}
       <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {config.profiles.map((profile) => {
           const active = profile.id === config.activeProfile;
@@ -141,15 +155,26 @@ export function ChainConfigPanel({
         </Row>
         <Row label="Permit2">
           {chain.permit2 ? (
-            <CopyValue
-              value={chain.permit2}
-              href={
-                chain.explorer_address_url
-                  ? `${chain.explorer_address_url}${chain.permit2}`
-                  : undefined
-              }
-              display={shortHash(chain.permit2, 12, 8)}
-            />
+            <div className="space-y-1">
+              <CopyValue
+                value={chain.permit2}
+                href={
+                  chain.explorer_address_url
+                    ? `${chain.explorer_address_url}${chain.permit2}`
+                    : undefined
+                }
+                display={shortHash(chain.permit2, 12, 8)}
+              />
+              <div className="text-[11px] text-faint">
+                {mode === 'static' ? (
+                  <span className="inline-flex items-center gap-1 rounded border border-accent/35 bg-accent/[0.12] px-1.5 py-0.5 font-mono text-accent">
+                    LIVE QA CONFIG · permit2_spender
+                  </span>
+                ) : (
+                  <span className="font-mono">permit2_spender</span>
+                )}
+              </div>
+            </div>
           ) : (
             <span className="text-muted">Not advertised</span>
           )}

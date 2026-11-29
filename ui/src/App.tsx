@@ -24,6 +24,14 @@ import {
   TEAM_NAME,
 } from './staticPreview';
 
+/**
+ * Judges should land on the attack being blocked, not the happy path, so the
+ * firewall's core value is visible on first load.
+ */
+const DEFAULT_STATIC_SCENARIO: ScenarioId = 'tampered-quote';
+const DEFAULT_STATIC_ID: string | null =
+  staticPaymentForScenario(DEFAULT_STATIC_SCENARIO)?.id ?? null;
+
 type Mode = 'loading' | 'live' | 'static';
 type Tab = 'debugger' | 'policy' | 'architecture';
 
@@ -118,7 +126,7 @@ export default function App() {
     IS_GITHUB_PAGES ? [...STATIC_PAYMENTS] : [],
   );
   const [activeId, setActiveId] = useState<string | null>(() =>
-    IS_GITHUB_PAGES ? STATIC_PAYMENTS[0]?.id ?? null : null,
+    IS_GITHUB_PAGES ? DEFAULT_STATIC_ID : null,
   );
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(!IS_GITHUB_PAGES);
@@ -132,7 +140,7 @@ export default function App() {
     setMode('static');
     setConfig(staticConfig());
     setPayments([...STATIC_PAYMENTS]);
-    setActiveId(STATIC_PAYMENTS[0]?.id ?? null);
+    setActiveId(DEFAULT_STATIC_ID);
     setConnected(false);
     setError(null);
     setLoading(false);
@@ -391,8 +399,12 @@ export default function App() {
             ) : null}
 
             {mode === 'static' ? (
-              <span className="hidden rounded-full border border-edge bg-elevated px-3 py-1.5 text-xs text-muted sm:inline-flex">
-                Static Demo
+              <span
+                title="Recorded traces replayed client-side — no live gateway calls."
+                className="hidden items-center gap-2 rounded-full border border-accent/30 bg-accent/[0.10] px-3 py-1.5 text-xs text-accent sm:inline-flex"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                Static Trace Demo
               </span>
             ) : (
               <span className="hidden items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3 py-1.5 text-xs text-success sm:inline-flex">
@@ -503,6 +515,7 @@ export default function App() {
             <ChainConfigPanel
               config={config}
               switching={switching}
+              mode={mode === 'static' ? 'static' : 'live'}
               onSwitchProfile={(profile) => {
                 void switchProfile(profile);
               }}
