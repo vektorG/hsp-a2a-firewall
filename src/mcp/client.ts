@@ -3,23 +3,30 @@ import type { Address, Hex } from 'viem';
 import { HSP_ERROR_CODES } from './schemas.js';
 import type {
   CreateOrderInput,
+  CreateOrderLegacyInput,
   CreateOrderOutput,
   EstimateFeeInput,
+  EstimateFeeLegacyInput,
   EstimateFeeOutput,
   FinalizePaymentInput,
+  FinalizePaymentLegacyInput,
   FinalizePaymentOutput,
   GetChainConfigInput,
   GetChainConfigOutput,
   GetOrderInput,
+  GetOrderLegacyInput,
   GetOrderOutput,
   HspErrorCode,
   PaymentStatus,
   PreparePaymentInput,
+  PreparePaymentLegacyInput,
   PreparePaymentOutput,
   QueryPaymentInput,
+  QueryPaymentLegacyInput,
   QueryPaymentOutput,
   ServerTypedData,
   SubmitPaymentInput,
+  SubmitPaymentLegacyInput,
   SubmitPaymentOutput,
 } from './schemas.js';
 
@@ -278,6 +285,7 @@ export class MockHspMcpClient implements IHspMcpClient {
   }
 
   async create_order(input: CreateOrderInput): Promise<CreateOrderOutput> {
+    const legacy = input as CreateOrderLegacyInput;
     this.calls.create_order.push(input);
     this.#orderSequence += 1;
 
@@ -286,11 +294,11 @@ export class MockHspMcpClient implements IHspMcpClient {
       orderId: `order_${this.#orderSequence}`,
       flowId: `flow_${this.#orderSequence}`,
       paymentRequestId: `pr_${this.#orderSequence}`,
-      merchantName: input.merchant_name,
-      token: input.token as Address,
-      payTo: (input.pay_to as Address | undefined) ?? MOCK_EXAMPLE_PAY_TO,
-      amountRaw: input.amount,
-      tokenTotalRaw: input.amount,
+      merchantName: legacy.merchant_name,
+      token: legacy.token as Address,
+      payTo: (legacy.pay_to as Address | undefined) ?? MOCK_EXAMPLE_PAY_TO,
+      amountRaw: legacy.amount,
+      tokenTotalRaw: legacy.amount,
       quoteExpiresAt: new Date(now.getTime() + 5 * 60_000),
     };
     this.#orders.set(record.orderId, record);
@@ -311,7 +319,8 @@ export class MockHspMcpClient implements IHspMcpClient {
     // TODO(live-schema): confirm the real get_order payload against
     // docs/live-schemas.json. Shape below is plausible only.
     this.calls.get_order.push(input);
-    const order = this.#requireOrder(input.order_id);
+    const legacy = input as GetOrderLegacyInput;
+    const order = this.#requireOrder(legacy.order_id);
 
     return {
       order_id: order.orderId,
@@ -330,7 +339,8 @@ export class MockHspMcpClient implements IHspMcpClient {
     input: PreparePaymentInput,
   ): Promise<PreparePaymentOutput> {
     this.calls.prepare_payment.push(input);
-    const order = this.#requireOrder(input.order_id);
+    const legacy = input as PreparePaymentLegacyInput;
+    const order = this.#requireOrder(legacy.order_id);
 
     if (this.scenario === 'requote-once' && this.calls.prepare_payment.length === 1) {
       throw new HspMcpError(
@@ -380,7 +390,7 @@ export class MockHspMcpClient implements IHspMcpClient {
       },
       primaryType: 'TransferWithAuthorization',
       message: {
-        from: input.payer,
+        from: legacy.payer,
         to: order.payTo,
         value: BigInt(order.tokenTotalRaw),
         validAfter: 0n,
@@ -411,7 +421,8 @@ export class MockHspMcpClient implements IHspMcpClient {
     input: FinalizePaymentInput,
   ): Promise<FinalizePaymentOutput> {
     this.calls.finalize_payment.push(input);
-    const order = this.#requireOrder(input.order_id);
+    const legacy = input as FinalizePaymentLegacyInput;
+    const order = this.#requireOrder(legacy.order_id);
     const paymentId = `pay_${order.paymentRequestId}`;
     this.#payments.set(paymentId, { orderId: order.orderId });
 
@@ -427,12 +438,13 @@ export class MockHspMcpClient implements IHspMcpClient {
     // TODO(live-schema): mirror the real estimate_fee payload once confirmed
     // against docs/live-schemas.json. Shape below is plausible only.
     this.calls.estimate_fee.push(input);
-    const fee = BigInt(input.amount) / 100n;
+    const legacy = input as EstimateFeeLegacyInput;
+    const fee = BigInt(legacy.amount) / 100n;
     return {
-      token: input.token,
-      amount_raw: input.amount,
+      token: legacy.token,
+      amount_raw: legacy.amount,
       fee_raw: fee.toString(),
-      total_raw: (BigInt(input.amount) + fee).toString(),
+      total_raw: (BigInt(legacy.amount) + fee).toString(),
       fee_breakdown: [{ name: 'service_fee', amount_raw: fee.toString() }],
     };
   }
@@ -441,10 +453,11 @@ export class MockHspMcpClient implements IHspMcpClient {
     input: SubmitPaymentInput,
   ): Promise<SubmitPaymentOutput> {
     this.calls.submit_payment.push(input);
-    this.#requirePayment(input.payment_id);
+    const legacy = input as SubmitPaymentLegacyInput;
+    this.#requirePayment(legacy.payment_id);
 
     return {
-      payment_id: input.payment_id,
+      payment_id: legacy.payment_id,
       status: 'submitted',
       // R3: tx_signature may be null until broadcast.
       tx_signature: null,
@@ -455,30 +468,31 @@ export class MockHspMcpClient implements IHspMcpClient {
     input: QueryPaymentInput,
   ): Promise<QueryPaymentOutput> {
     this.calls.query_payment.push(input);
-    this.#requirePayment(input.payment_id);
+    const legacy = input as QueryPaymentLegacyInput;
+    this.#requirePayment(legacy.payment_id);
 
-    const pollCount = (this.#pollCounts.get(input.payment_id) ?? 0) + 1;
-    this.#pollCounts.set(input.payment_id, pollCount);
+    const pollCount = (this.#pollCounts.get(legacy.payment_id) ?? 0) + 1;
+    this.#pollCounts.set(legacy.payment_id, pollCount);
 
     const finalized = (): QueryPaymentOutput => {
       const verified =
         this.scenario !== 'attribution-mismatch' &&
-        input.expected_merchant_name === this.#merchantName;
+        legacy.expected_merchant_name === this.#merchantName;
 
       return {
-        payment_id: input.payment_id,
+        payment_id: legacy.payment_id,
         status: 'payment-finalized',
         tx_signature: MOCK_TX_SIGNATURE,
         attribution_verified: verified,
         attribution_merchant_name: verified
-          ? input.expected_merchant_name
+          ? legacy.expected_merchant_name
           : 'example-impostor-merchant',
       };
     };
 
     if (this.scenario === 'payment-failed') {
       return {
-        payment_id: input.payment_id,
+        payment_id: legacy.payment_id,
         status: 'payment-failed',
         tx_signature: null,
         attribution_verified: false,
@@ -488,18 +502,18 @@ export class MockHspMcpClient implements IHspMcpClient {
 
     if (this.scenario === 'timeout-then-finalized') {
       if (pollCount <= 2) {
-        return this.#status(input, 'timeout');
+        return this.#status(legacy, 'timeout');
       }
       return finalized();
     }
 
     if (this.scenario === 'always-timeout') {
-      return this.#status(input, 'timeout');
+      return this.#status(legacy, 'timeout');
     }
 
     if (this.scenario === 'safe-then-finalized') {
       if (pollCount <= 2) {
-        return this.#status(input, 'payment-safe');
+        return this.#status(legacy, 'payment-safe');
       }
       return finalized();
     }
@@ -508,7 +522,7 @@ export class MockHspMcpClient implements IHspMcpClient {
   }
 
   #status(
-    input: QueryPaymentInput,
+    input: QueryPaymentLegacyInput,
     status: PaymentStatus,
   ): QueryPaymentOutput {
     return {

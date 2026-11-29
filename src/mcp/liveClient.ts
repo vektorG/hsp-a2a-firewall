@@ -15,6 +15,7 @@ import {
   type GetChainConfigInput,
   type GetChainConfigOutput,
   type GetOrderInput,
+  type NetworkConfig,
   type GetOrderOutput,
   type HspToolName,
   type PreparePaymentInput,
@@ -30,6 +31,170 @@ export const DEFAULT_HSP_MCP_URL = 'https://mcp-qa.hashkeymerchant.com/';
 export const DEFAULT_CALL_TIMEOUT_MS = 30_000;
 export const DEFAULT_READ_RETRIES = 2;
 export const DEFAULT_RETRY_BACKOFF_MS = 250;
+
+/**
+ * The live QA catalogue advertises several networks. Normalization defaults to
+ * Ethereum Sepolia (11155111) and USDC, matching the official QA rail.
+ */
+export const DEFAULT_LIVE_CHAIN_ID = 11155111;
+export const DEFAULT_LIVE_TOKEN_SYMBOL = 'USDC';
+
+export interface ChainConfigSelection {
+  /** Overrides `process.env.HSP_CHAIN_ID`. */
+  chainId?: number | string;
+  /** Overrides `process.env.HSP_TOKEN_SYMBOL`. */
+  tokenSymbol?: string;
+}
+
+function parseChainId(value: unknown): number | undefined {
+  if (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) {
+    return value;
+  }
+  if (typeof value === 'string' && /^[0-9]+$/.test(value.trim())) {
+    const parsed = Number(value.trim());
+    if (Number.isSafeInteger(parsed) && parsed > 0) {
+      return parsed;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Normalizes `get_chain_config` into the internal single-chain `ChainConfig`
+ * shape.
+ *
+ * - Legacy `{ chain_id, token }` payloads are returned unchanged (with the
+ *   `tokens[0] -> token` convenience fallback preserved).
+ * - Live `{ networks, tokens }` catalogues select the target chain from
+ *   `selection.chainId` / `HSP_CHAIN_ID` (default 11155111) and the token from
+ *   `selection.tokenSymbol` / `HSP_TOKEN_SYMBOL` (default USDC).
+ */
+export function normalizeChainConfigOutput(
+  raw: unknown,
+  selection: ChainConfigSelection = {},
+): GetChainConfigOutput {
+  if (!isRecord(raw)) {
+    throw new HspMcpError(
+      'PARSE_ERROR',
+      'HSP MCP get_chain_config returned a non-object payload',
+      { raw },
+    );
+  }
+
+  const tokens = Array.isArray(raw.tokens)
+    ? raw.tokens.filter(isRecord)
+    : [];
+  const hasCatalogShape =
+    raw.token === undefined && 'networks' in raw && tokens.length > 0;
+
+  if (!hasCatalogShape) {
+    if (raw.token !== undefined) {
+      return raw as GetChainConfigOutput;
+    }
+    if (tokens.length > 0) {
+      return { ...raw, token: tokens[0] } as GetChainConfigOutput;
+    }
+
+    throw new HspMcpError(
+      'PARSE_ERROR',
+      'HSP MCP get_chain_config did not advertise a token',
+      { raw },
+    );
+  }
+
+  const networks = Array.isArray(raw.networks)
+    ? raw.networks.filter(isRecord)
+    : [];
+
+  const requestedChainId =
+    parseChainId(selection.chainId) ??
+    parseChainId(process.env.HSP_CHAIN_ID) ??
+    DEFAULT_LIVE_CHAIN_ID;
+  const requestedSymbol = (
+    selection.tokenSymbol ??
+    process.env.HSP_TOKEN_SYMBOL ??
+    DEFAULT_LIVE_TOKEN_SYMBOL
+  ).toUpperCase();
+
+  const network =
+    networks.find(
+      (candidate) => parseChainId(candidate.chain_id) === requestedChainId,
+    ) ?? networks[0];
+
+  const selectedChainId =
+    parseChainId(network?.chain_id) ?? requestedChainId;
+
+  const chainTokens = tokens.filter(
+    (candidate) => parseChainId(candidate.chain_id) === selectedChainId,
+  );
+  const candidatePool = chainTokens.length > 0 ? chainTokens : tokens;
+  const token =
+    candidatePool.find(
+      (candidate) =>
+        typeof candidate.symbol === 'string' &&
+        candidate.symbol.toUpperCase() === requestedSymbol,
+    ) ??
+    chainTokens[0] ??
+    tokens.find(
+      (candidate) =>
+        typeof candidate.symbol === 'string' &&
+        candidate.symbol.toUpperCase() === requestedSymbol,
+    ) ??
+    tokens[0];
+
+  if (token === undefined) {
+    throw new HspMcpError(
+      'PARSE_ERROR',
+      'HSP MCP get_chain_config catalogue did not contain a usable token',
+      { raw },
+    );
+  }
+
+  const effectiveChainId = parseChainId(token.chain_id) ?? selectedChainId;
+  const sameChainTokens = tokens.filter(
+    (candidate) => parseChainId(candidate.chain_id) === effectiveChainId,
+  );
+  const orderedTokens = [
+    token,
+    ...sameChainTokens.filter((candidate) => candidate !== token),
+  ];
+
+  const paymentProtocol =
+    typeof token.payment_protocol === 'string'
+      ? token.payment_protocol
+      : undefined;
+  const usesPermit2 =
+    paymentProtocol !== undefined &&
+    paymentProtocol.toLowerCase().includes('permit2');
+  const permit2Spender =
+    typeof token.permit2_spender === 'string'
+      ? token.permit2_spender
+      : undefined;
+
+  const normalizedNetworks: NetworkConfig[] | undefined =
+    networks.length > 0 ? (networks as NetworkConfig[]) : undefined;
+
+  return {
+    ...raw,
+    chain_id: effectiveChainId,
+    chain_name:
+      (typeof network?.display_name === 'string'
+        ? network.display_name
+        : undefined) ??
+      (typeof network?.name === 'string' ? network.name : undefined) ??
+      `chain-${effectiveChainId}`,
+    token,
+    tokens: orderedTokens,
+    networks: normalizedNetworks ?? [],
+    ...(permit2Spender !== undefined ? { permit2_spender: permit2Spender } : {}),
+    ...(usesPermit2 && permit2Spender !== undefined
+      ? { permit2: permit2Spender }
+      : {}),
+    ...(paymentProtocol !== undefined
+      ? { payment_protocol: paymentProtocol }
+      : {}),
+  } as GetChainConfigOutput;
+}
 
 /**
  * Tools that are safe to retry. Everything that creates an order, prepares a
@@ -78,6 +243,10 @@ export interface LiveHspMcpClientOptions {
   retryBackoffMs?: number;
   /** Injectable sleep for deterministic tests. */
   sleep?: (ms: number) => Promise<void>;
+  /** Overrides `HSP_CHAIN_ID` when normalizing the live catalogue. */
+  chainId?: number | string;
+  /** Overrides `HSP_TOKEN_SYMBOL` when normalizing the live catalogue. */
+  tokenSymbol?: string;
 }
 
 type ErrorCode = HspMcpError['code'];
@@ -215,6 +384,7 @@ export class LiveHspMcpClient implements IHspMcpClient {
   readonly #maxReadRetries: number;
   readonly #retryBackoffMs: number;
   readonly #sleep: (ms: number) => Promise<void>;
+  readonly #chainSelection: ChainConfigSelection;
   #chainConfig?: GetChainConfigOutput;
 
   constructor(options: LiveHspMcpClientOptions = {}) {
@@ -227,6 +397,10 @@ export class LiveHspMcpClient implements IHspMcpClient {
     this.#retryBackoffMs =
       options.retryBackoffMs ?? DEFAULT_RETRY_BACKOFF_MS;
     this.#sleep = options.sleep ?? defaultSleep;
+    this.#chainSelection = {
+      chainId: options.chainId,
+      tokenSymbol: options.tokenSymbol,
+    };
   }
 
   // ---- Cached chain configuration (R5: runtime-only values). ------------
@@ -444,13 +618,15 @@ export class LiveHspMcpClient implements IHspMcpClient {
     parsed: unknown,
     raw: string,
   ): unknown {
-    // Reconcile the guide's `tokens[]` array with the single-token convenience
-    // field the rest of the codebase uses. Nothing is dropped: `tokens` stays
-    // on the object (the schema is passthrough).
+    // Legacy gateways advertise `tokens[]` without a single `token` field.
+    // Reconcile that into the single-token convenience field before
+    // validation. The live `{ networks, tokens }` catalogue is left intact so
+    // it can be normalized below.
     const candidate =
       name === 'get_chain_config' &&
       isRecord(parsed) &&
       parsed.token === undefined &&
+      !('networks' in parsed) &&
       Array.isArray(parsed.tokens) &&
       parsed.tokens.length > 0
         ? { ...parsed, token: parsed.tokens[0] }
@@ -468,6 +644,13 @@ export class LiveHspMcpClient implements IHspMcpClient {
         'PARSE_ERROR',
         `HSP MCP ${name} output failed schema validation (${issues}) raw=${raw}`,
         { raw, issues: validated.error.issues },
+      );
+    }
+
+    if (name === 'get_chain_config') {
+      return normalizeChainConfigOutput(
+        validated.data,
+        this.#chainSelection,
       );
     }
 
