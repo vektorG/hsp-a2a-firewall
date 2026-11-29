@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
@@ -326,6 +327,167 @@ function parseJsonPayload(text: string): unknown {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Live wire adapters (`docs/live-schemas.json`)
+// ---------------------------------------------------------------------------
+
+/** The only method advertised by the live x402 rail. */
+const LIVE_SUPPORTED_METHODS = 'https://www.x402.org/';
+
+/** Default UTC lifetime of a locally generated CartMandate. */
+const CART_EXPIRY_MS = 15 * 60_000;
+
+const LIVE_STATUS_VALUES = new Set([
+  'submitted',
+  'verified',
+  'processing',
+  'included',
+  'timeout',
+  'payment-required',
+  'payment-submitted',
+  'payment-verified',
+  'payment-processing',
+  'payment-timeout',
+  'payment-included',
+  'payment-safe',
+  'payment-finalized',
+  'payment-failed',
+]);
+
+const DEFAULT_NETWORK_NAMES: Record<number, string> = {
+  1: 'Ethereum',
+  133: 'HSK Testnet',
+  11155111: 'Ethereum Sepolia',
+};
+
+function asRecord(value: unknown): Record<string, unknown> | undefined {
+  return isRecord(value) ? value : undefined;
+}
+
+function asString(value: unknown): string | undefined {
+  return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
+/** Copies only the keys the live schema allows, dropping every legacy field. */
+function pick(
+  source: Record<string, unknown>,
+  keys: readonly string[],
+): Record<string, unknown> {
+  const picked: Record<string, unknown> = {};
+
+  for (const key of keys) {
+    if (source[key] !== undefined) {
+      picked[key] = source[key];
+    }
+  }
+
+  return picked;
+}
+
+function normalizePaymentStatus(value: unknown): string | undefined {
+  return typeof value === 'string' && LIVE_STATUS_VALUES.has(value)
+    ? value
+    : undefined;
+}
+
+/** Formats a base-unit integer string as a decimal string (no float math). */
+function formatUnits(value: string | undefined, decimals: number): string {
+  const raw = typeof value === 'string' && /^[0-9]+$/.test(value) ? value : '0';
+
+  if (!Number.isInteger(decimals) || decimals <= 0) {
+    return raw;
+  }
+
+  const padded = raw.padStart(decimals + 1, '0');
+  const whole = padded.slice(0, -decimals);
+  const fraction = padded.slice(-decimals).replace(/0+$/, '');
+
+  return fraction.length > 0 ? `${whole}.${fraction}` : whole;
+}
+
+/** Parses a decimal USD/token string back into base units without floats. */
+function parseUnits(
+  value: string | undefined,
+  decimals: number,
+): string | undefined {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+
+  const trimmed = value.trim();
+
+  if (!/^[0-9]+(?:\.[0-9]+)?$/.test(trimmed)) {
+    return undefined;
+  }
+
+  const [whole = '0', fraction = ''] = trimmed.split('.');
+
+  if (!Number.isInteger(decimals) || decimals <= 0) {
+    return whole.replace(/^0+(?=\d)/, '') || '0';
+  }
+
+  if (fraction.length > decimals) {
+    return undefined;
+  }
+
+  const padded = fraction.padEnd(decimals, '0');
+  const raw = `${whole}${padded}`.replace(/^0+(?=\d)/, '');
+
+  return raw.length > 0 ? raw : '0';
+}
+
+function rfc3339(date: Date): string {
+  return date.toISOString().replace(/\.\d{3}Z$/, 'Z');
+}
+
+function envDecimals(): number | undefined {
+  const raw = process.env.HSP_TOKEN_DECIMALS?.trim();
+
+  if (raw === undefined || !/^[0-9]+$/.test(raw)) {
+    return undefined;
+  }
+
+  const parsed = Number(raw);
+
+  return Number.isSafeInteger(parsed) ? parsed : undefined;
+}
+
+interface LiveOrderContext {
+  orderId: string;
+  paymentRequestId?: string;
+  flowId?: string;
+  merchantName?: string;
+  token?: string;
+  amountRaw?: string;
+  tokenTotalRaw?: string;
+  quoteExpiresAt?: string;
+  payTo?: string;
+  protocol?: string;
+  cartMandate?: Record<string, unknown>;
+}
+
+interface LivePreparedContext {
+  orderId?: string;
+  flowId?: string;
+  paymentRequestId?: string;
+  merchantName?: string;
+  cartHash?: string;
+  paymentPayload?: Record<string, unknown>;
+  paymentMandateContents?: Record<string, unknown>;
+  payer?: string;
+  payTo?: string;
+  tokenTotalRaw?: string;
+  quoteExpiresAt?: string;
+}
+
+interface LivePaymentContext {
+  paymentId: string;
+  paymentRequestId?: string;
+  flowId?: string;
+  orderId?: string;
+  paymentMandateJson: string;
+}
+
 /** Pulls a server error code out of SDK/thrown error shapes. */
 function extractServerCode(error: unknown): ErrorCode | undefined {
   if (isHspMcpError(error)) {
@@ -386,6 +548,20 @@ export class LiveHspMcpClient implements IHspMcpClient {
   readonly #sleep: (ms: number) => Promise<void>;
   readonly #chainSelection: ChainConfigSelection;
   #chainConfig?: GetChainConfigOutput;
+
+  /** Live flow state used to translate the orchestrator's legacy calls. */
+  readonly #pendingCarts = new Map<string, LiveOrderContext>();
+  readonly #ordersByOrderId = new Map<string, LiveOrderContext>();
+  readonly #ordersByFlow = new Map<string, LiveOrderContext>();
+  readonly #ordersByPaymentRequest = new Map<string, LiveOrderContext>();
+  readonly #preparedByFlow = new Map<string, LivePreparedContext>();
+  readonly #preparedByPaymentRequest = new Map<string, LivePreparedContext>();
+  readonly #paymentsByPaymentId = new Map<string, LivePaymentContext>();
+  readonly #paymentsByOrderId = new Map<string, LivePaymentContext>();
+  readonly #paymentsByPaymentRequest = new Map<string, LivePaymentContext>();
+  #lastOrder?: LiveOrderContext;
+  #lastPrepared?: LivePreparedContext;
+  #lastPayment?: LivePaymentContext;
 
   constructor(options: LiveHspMcpClientOptions = {}) {
     this.url = options.url ?? process.env.HSP_MCP_URL ?? DEFAULT_HSP_MCP_URL;
@@ -511,14 +687,15 @@ export class LiveHspMcpClient implements IHspMcpClient {
     name: HspToolName,
     input: unknown,
   ): Promise<unknown> {
-    const args = (input ?? {}) as Record<string, unknown>;
+    const args = this.#adaptInput(name, input);
     const isRead = READ_ONLY_TOOLS.includes(name);
     const maxAttempts = isRead ? this.#maxReadRetries + 1 : 1;
     let lastError: unknown;
 
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
       try {
-        return await this.#callOnce(name, args);
+        const validated = await this.#callOnce(name, args);
+        return this.#adaptOutput(name, input, validated);
       } catch (error) {
         lastError = this.#normalizeError(error);
 
@@ -535,6 +712,887 @@ export class LiveHspMcpClient implements IHspMcpClient {
     }
 
     throw lastError;
+  }
+
+  // ---- Request adapters: internal/legacy -> exact live input -----------
+
+  #adaptInput(
+    name: HspToolName,
+    input: unknown,
+  ): Record<string, unknown> {
+    const raw = isRecord(input) ? input : {};
+
+    switch (name) {
+      case 'get_chain_config':
+        // The live tool has no arguments and rejects any extra property.
+        return {};
+      case 'create_order':
+        return this.#adaptCreateOrderInput(raw);
+      case 'get_order':
+        return this.#adaptGetOrderInput(raw);
+      case 'prepare_payment':
+        return this.#adaptPreparePaymentInput(raw);
+      case 'finalize_payment':
+        return this.#adaptFinalizePaymentInput(raw);
+      case 'submit_payment':
+        return this.#adaptSubmitPaymentInput(raw);
+      case 'query_payment':
+        return this.#adaptQueryPaymentInput(raw);
+      case 'estimate_fee':
+        return this.#adaptEstimateFeeInput(raw);
+      default:
+        return raw;
+    }
+  }
+
+  #adaptCreateOrderInput(
+    raw: Record<string, unknown>,
+  ): Record<string, unknown> {
+    const merchantName = asString(raw.merchant_name);
+    const payTo = asString(raw.pay_to);
+
+    // Already in live shape: forward only the live properties.
+    if (merchantName !== undefined && payTo !== undefined && isRecord(raw.cart_mandate)) {
+      const context = this.#contextFromCart(raw.cart_mandate, {
+        merchantName,
+        payTo,
+      });
+
+      if (context !== undefined) {
+        this.#pendingCarts.set(
+          context.paymentRequestId ?? context.orderId,
+          context,
+        );
+      }
+
+      return pick(raw, [
+        'merchant_name',
+        'pay_to',
+        'cart_mandate',
+        'redirect_url',
+      ]);
+    }
+
+    // Legacy orchestrator input: synthesize a live CartMandate.
+    const token = asString(raw.token);
+    const amount = asString(raw.amount);
+
+    if (
+      merchantName !== undefined &&
+      payTo !== undefined &&
+      token !== undefined &&
+      amount !== undefined
+    ) {
+      const context = this.#buildCart(merchantName, token, amount, payTo);
+      this.#pendingCarts.set(
+        context.paymentRequestId ?? context.orderId,
+        context,
+      );
+
+      return {
+        merchant_name: merchantName,
+        pay_to: payTo,
+        cart_mandate: context.cartMandate,
+        ...(asString(raw.redirect_url) !== undefined
+          ? { redirect_url: raw.redirect_url }
+          : {}),
+      };
+    }
+
+    return raw;
+  }
+
+  #adaptGetOrderInput(
+    raw: Record<string, unknown>,
+  ): Record<string, unknown> {
+    const flowId = asString(raw.flow_id);
+
+    if (flowId !== undefined) {
+      return { flow_id: flowId };
+    }
+
+    const orderId = asString(raw.order_id);
+    const context =
+      orderId !== undefined ? this.#ordersByOrderId.get(orderId) : undefined;
+
+    if (context?.flowId !== undefined) {
+      return { flow_id: context.flowId };
+    }
+
+    // The live tool only accepts `flow_id`; an untracked legacy order id is
+    // the best available value.
+    return orderId !== undefined ? { flow_id: orderId } : raw;
+  }
+
+  #adaptPreparePaymentInput(
+    raw: Record<string, unknown>,
+  ): Record<string, unknown> {
+    const flowId = asString(raw.flow_id);
+    const payer = asString(raw.payer);
+    const protocol =
+      asString(raw.protocol) ??
+      (flowId !== undefined
+        ? this.#ordersByFlow.get(flowId)?.protocol
+        : undefined) ??
+      this.#chainConfig?.payment_protocol ??
+      this.#chainConfig?.token.payment_protocol;
+
+    if (flowId !== undefined && payer !== undefined && protocol !== undefined) {
+      return { flow_id: flowId, payer, protocol };
+    }
+
+    return raw;
+  }
+
+  #adaptFinalizePaymentInput(
+    raw: Record<string, unknown>,
+  ): Record<string, unknown> {
+    const prepared = this.#findPrepared(raw);
+    const signature = asString(raw.signature);
+    const paymentPayload =
+      asRecord(raw.payment_payload) ?? prepared?.paymentPayload;
+    const mandateContents =
+      asRecord(raw.payment_mandate_contents) ??
+      prepared?.paymentMandateContents;
+    const cartHash = asString(raw.cart_hash) ?? prepared?.cartHash;
+
+    if (
+      signature !== undefined &&
+      paymentPayload !== undefined &&
+      mandateContents !== undefined &&
+      cartHash !== undefined
+    ) {
+      return {
+        signature,
+        payment_payload: paymentPayload,
+        payment_mandate_contents: mandateContents,
+        cart_hash: cartHash,
+      };
+    }
+
+    return raw;
+  }
+
+  #adaptSubmitPaymentInput(
+    raw: Record<string, unknown>,
+  ): Record<string, unknown> {
+    const direct = asString(raw.payment_mandate_json);
+
+    if (direct !== undefined) {
+      return { payment_mandate_json: direct };
+    }
+
+    const payment =
+      (asString(raw.payment_id) !== undefined
+        ? this.#paymentsByPaymentId.get(String(raw.payment_id))
+        : undefined) ??
+      (asString(raw.order_id) !== undefined
+        ? this.#paymentsByOrderId.get(String(raw.order_id))
+        : undefined) ??
+      this.#lastPayment;
+
+    if (payment !== undefined) {
+      return { payment_mandate_json: payment.paymentMandateJson };
+    }
+
+    throw new HspMcpError(
+      HSP_ERROR_CODES.INVALID_REQUEST,
+      'submit_payment requires the payment_mandate_json returned by finalize_payment',
+      { input: raw },
+    );
+  }
+
+  #adaptQueryPaymentInput(
+    raw: Record<string, unknown>,
+  ): Record<string, unknown> {
+    const expectedMerchantName = asString(raw.expected_merchant_name);
+    const paymentRequestId = asString(raw.payment_request_id);
+    const flowId = asString(raw.flow_id);
+
+    if (expectedMerchantName === undefined) {
+      return raw;
+    }
+
+    if (paymentRequestId !== undefined) {
+      return {
+        payment_request_id: paymentRequestId,
+        expected_merchant_name: expectedMerchantName,
+      };
+    }
+
+    if (flowId !== undefined) {
+      return {
+        flow_id: flowId,
+        expected_merchant_name: expectedMerchantName,
+      };
+    }
+
+    const paymentId = asString(raw.payment_id);
+    const payment =
+      paymentId !== undefined
+        ? this.#paymentsByPaymentId.get(paymentId)
+        : undefined;
+    const resolvedPaymentRequestId =
+      payment?.paymentRequestId ??
+      (paymentId !== undefined && paymentId.startsWith('pay_')
+        ? paymentId.slice(4)
+        : paymentId);
+
+    if (resolvedPaymentRequestId !== undefined) {
+      return {
+        payment_request_id: resolvedPaymentRequestId,
+        expected_merchant_name: expectedMerchantName,
+      };
+    }
+
+    return raw;
+  }
+
+  #adaptEstimateFeeInput(
+    raw: Record<string, unknown>,
+  ): Record<string, unknown> {
+    if (
+      asString(raw.payment_request_id) !== undefined &&
+      asString(raw.payment_payload) !== undefined &&
+      asString(raw.merchant_name) !== undefined
+    ) {
+      return pick(raw, [
+        'payment_request_id',
+        'payment_payload',
+        'merchant_name',
+      ]);
+    }
+
+    return raw;
+  }
+
+  // ---- Response adapters: exact live output -> orchestrator shape -------
+
+  #adaptOutput(
+    name: HspToolName,
+    input: unknown,
+    output: unknown,
+  ): unknown {
+    const raw = asRecord(output);
+
+    if (raw === undefined) {
+      return output;
+    }
+
+    switch (name) {
+      case 'get_chain_config':
+        return output;
+      case 'create_order':
+        return this.#adaptCreateOrderOutput(input, raw);
+      case 'get_order':
+        return this.#adaptGetOrderOutput(input, raw);
+      case 'prepare_payment':
+        return this.#adaptPreparePaymentOutput(input, raw);
+      case 'finalize_payment':
+        return this.#adaptFinalizePaymentOutput(input, raw);
+      case 'submit_payment':
+        return this.#adaptSubmitPaymentOutput(input, raw);
+      case 'query_payment':
+        return this.#adaptQueryPaymentOutput(input, raw);
+      case 'estimate_fee':
+        return this.#adaptEstimateFeeOutput(raw);
+      default:
+        return output;
+    }
+  }
+
+  #adaptCreateOrderOutput(
+    input: unknown,
+    raw: Record<string, unknown>,
+  ): Record<string, unknown> {
+    // Legacy/mock output already carries the orchestrator fields.
+    if (
+      asString(raw.order_id) !== undefined &&
+      asString(raw.token) !== undefined &&
+      asString(raw.token_total_raw) !== undefined
+    ) {
+      return raw;
+    }
+
+    const inputRecord = isRecord(input) ? input : {};
+    const paymentRequestId =
+      asString(raw.payment_request_id) ??
+      asString(inputRecord.payment_request_id);
+    const flowId = asString(raw.flow_id);
+    const context =
+      this.#takePendingCart(paymentRequestId) ??
+      this.#contextFromCart(
+        isRecord(inputRecord.cart_mandate) ? inputRecord.cart_mandate : {},
+        {
+          merchantName: asString(raw.merchant_name),
+          payTo: asString(inputRecord.pay_to),
+        },
+      );
+
+    if (context !== undefined) {
+      context.paymentRequestId =
+        paymentRequestId ?? context.paymentRequestId;
+      context.flowId = flowId ?? context.flowId;
+      this.#rememberOrder(context);
+    }
+
+    const orderId =
+      context?.orderId ?? paymentRequestId ?? `order-${randomUUID()}`;
+    const token =
+      context?.token ??
+      asString(inputRecord.token) ??
+      '0x0000000000000000000000000000000000000000';
+    const amountRaw =
+      context?.amountRaw ?? asString(inputRecord.amount) ?? '0';
+
+    return {
+      ...raw,
+      order_id: orderId,
+      flow_id: flowId ?? context?.flowId ?? paymentRequestId ?? orderId,
+      payment_request_id:
+        paymentRequestId ?? context?.paymentRequestId ?? orderId,
+      merchant_name:
+        asString(raw.merchant_name) ??
+        context?.merchantName ??
+        asString(inputRecord.merchant_name) ??
+        '',
+      token,
+      amount_raw: amountRaw,
+      token_total_raw: context?.tokenTotalRaw ?? amountRaw,
+      quote_expires_at:
+        context?.quoteExpiresAt ??
+        rfc3339(new Date(Date.now() + CART_EXPIRY_MS)),
+      ...(context?.cartMandate !== undefined
+        ? { cart_mandate: context.cartMandate }
+        : {}),
+    };
+  }
+
+  #adaptGetOrderOutput(
+    input: unknown,
+    raw: Record<string, unknown>,
+  ): Record<string, unknown> {
+    if (asString(raw.order_id) !== undefined) {
+      return raw;
+    }
+
+    const inputRecord = isRecord(input) ? input : {};
+    const flowId = asString(raw.flow_id) ?? asString(inputRecord.flow_id);
+    const paymentRequestId = asString(raw.payment_request_id);
+    const context =
+      (flowId !== undefined ? this.#ordersByFlow.get(flowId) : undefined) ??
+      (paymentRequestId !== undefined
+        ? this.#ordersByPaymentRequest.get(paymentRequestId)
+        : undefined) ??
+      this.#lastOrder;
+    const cart = isRecord(raw.cartmandate)
+      ? raw.cartmandate
+      : context?.cartMandate;
+    const fromCart =
+      cart !== undefined
+        ? this.#contextFromCart(cart, {
+            merchantName: asString(raw.merchant_name),
+            payTo: context?.payTo,
+          })
+        : undefined;
+    const resolved = context ?? fromCart;
+    const amountRaw = resolved?.amountRaw ?? '0';
+
+    return {
+      ...raw,
+      ...(isRecord(raw.cartmandate)
+        ? { cart_mandate: raw.cartmandate }
+        : {}),
+      order_id: resolved?.orderId ?? paymentRequestId ?? flowId ?? '',
+      flow_id: flowId ?? resolved?.flowId ?? '',
+      payment_request_id:
+        paymentRequestId ?? resolved?.paymentRequestId ?? '',
+      merchant_name:
+        asString(raw.merchant_name) ?? resolved?.merchantName ?? '',
+      token: resolved?.token ?? '0x0000000000000000000000000000000000000000',
+      amount_raw: amountRaw,
+      token_total_raw: resolved?.tokenTotalRaw ?? amountRaw,
+      quote_expires_at:
+        resolved?.quoteExpiresAt ??
+        rfc3339(new Date(Date.now() + CART_EXPIRY_MS)),
+      status: asString(raw.status) ?? 'payment-required',
+    };
+  }
+
+  #adaptPreparePaymentOutput(
+    input: unknown,
+    raw: Record<string, unknown>,
+  ): Record<string, unknown> {
+    const inputRecord = isRecord(input) ? input : {};
+    const flowId = asString(raw.flow_id) ?? asString(inputRecord.flow_id);
+    const paymentRequestId =
+      asString(raw.payment_request_id) ??
+      asString(inputRecord.payment_request_id);
+    const context = this.#prepareContext(inputRecord, raw);
+
+    context.orderId =
+      asString(inputRecord.order_id) ??
+      (flowId !== undefined ? this.#ordersByFlow.get(flowId)?.orderId : undefined) ??
+      (paymentRequestId !== undefined
+        ? this.#ordersByPaymentRequest.get(paymentRequestId)?.orderId
+        : undefined) ??
+      paymentRequestId;
+    context.flowId = flowId;
+    context.paymentRequestId = paymentRequestId;
+    this.#rememberPrepared(context);
+
+    // Legacy/mock output already carries the orchestrator fields.
+    if (
+      asString(raw.order_id) !== undefined &&
+      asString(raw.token_total_raw) !== undefined &&
+      asString(raw.pay_to) !== undefined
+    ) {
+      return raw;
+    }
+
+    const order =
+      (flowId !== undefined ? this.#ordersByFlow.get(flowId) : undefined) ??
+      (paymentRequestId !== undefined
+        ? this.#ordersByPaymentRequest.get(paymentRequestId)
+        : undefined) ??
+      this.#lastOrder;
+
+    return {
+      ...raw,
+      order_id: context.orderId ?? order?.orderId ?? paymentRequestId ?? '',
+      flow_id: flowId ?? order?.flowId ?? '',
+      payment_request_id:
+        paymentRequestId ?? order?.paymentRequestId ?? '',
+      token_total_raw: asString(raw.token_total_raw) ?? '0',
+      quote_expires_at:
+        asString(raw.quote_expires_at) ??
+        rfc3339(new Date(Date.now() + CART_EXPIRY_MS)),
+      pay_to: asString(raw.pay_to) ?? order?.payTo ?? '',
+    };
+  }
+
+  #adaptFinalizePaymentOutput(
+    input: unknown,
+    raw: Record<string, unknown>,
+  ): Record<string, unknown> {
+    const inputRecord = isRecord(input) ? input : {};
+    const prepared = this.#findPrepared(inputRecord) ?? this.#lastPrepared;
+    const paymentRequestId =
+      asString(inputRecord.payment_request_id) ??
+      prepared?.paymentRequestId;
+    const orderId = asString(inputRecord.order_id) ?? prepared?.orderId;
+    const flowId = asString(inputRecord.flow_id) ?? prepared?.flowId;
+    const paymentId = `pay_${paymentRequestId ?? orderId ?? randomUUID()}`;
+    const mandateJson = asString(raw.payment_mandate_json);
+
+    if (mandateJson !== undefined) {
+      const context: LivePaymentContext = {
+        paymentId,
+        paymentRequestId,
+        orderId,
+        flowId,
+        paymentMandateJson: mandateJson,
+      };
+      this.#rememberPayment(context);
+    }
+
+    // Legacy/mock output already carries the orchestrator fields.
+    if (asString(raw.payment_id) !== undefined) {
+      return raw;
+    }
+
+    return {
+      ...raw,
+      payment_id: paymentId,
+      order_id: orderId ?? paymentRequestId ?? '',
+      flow_id: flowId ?? '',
+      payment_request_id: paymentRequestId ?? '',
+      status:
+        normalizePaymentStatus(raw.status) ?? 'payment-submitted',
+      tx_signature: asString(raw.tx_signature) ?? null,
+      tx_hash:
+        asString(raw.tx_signature) ?? asString(raw.tx_hash) ?? null,
+    };
+  }
+
+  #adaptSubmitPaymentOutput(
+    input: unknown,
+    raw: Record<string, unknown>,
+  ): Record<string, unknown> {
+    const inputRecord = isRecord(input) ? input : {};
+
+    if (asString(raw.payment_id) !== undefined) {
+      return raw;
+    }
+
+    const payment =
+      (asString(inputRecord.payment_id) !== undefined
+        ? this.#paymentsByPaymentId.get(String(inputRecord.payment_id))
+        : undefined) ??
+      (asString(inputRecord.order_id) !== undefined
+        ? this.#paymentsByOrderId.get(String(inputRecord.order_id))
+        : undefined) ??
+      this.#lastPayment;
+    const data = asRecord(raw.data) ?? {};
+    const status =
+      normalizePaymentStatus(data.status) ??
+      normalizePaymentStatus(data.payment_status) ??
+      normalizePaymentStatus(raw.status) ??
+      'payment-submitted';
+    const txSignature =
+      asString(data.tx_signature) ??
+      asString(data.tx_hash) ??
+      asString(data.transaction_hash) ??
+      asString(data.hash) ??
+      asString(raw.tx_signature) ??
+      asString(raw.tx_hash) ??
+      null;
+    const paymentId =
+      asString(inputRecord.payment_id) ??
+      payment?.paymentId ??
+      `pay_${asString(data.payment_request_id) ?? asString(data.request_id) ?? randomUUID()}`;
+
+    return {
+      ...raw,
+      payment_id: paymentId,
+      order_id:
+        asString(inputRecord.order_id) ??
+        payment?.orderId ??
+        asString(data.payment_request_id) ??
+        '',
+      payment_request_id:
+        payment?.paymentRequestId ??
+        asString(data.payment_request_id) ??
+        asString(data.request_id) ??
+        '',
+      status,
+      tx_signature: txSignature,
+      tx_hash: txSignature,
+    };
+  }
+
+  #adaptQueryPaymentOutput(
+    input: unknown,
+    raw: Record<string, unknown>,
+  ): Record<string, unknown> {
+    const inputRecord = isRecord(input) ? input : {};
+
+    // Legacy/mock output already carries the orchestrator fields.
+    if (
+      asString(raw.payment_id) !== undefined &&
+      raw.payment === undefined
+    ) {
+      return raw;
+    }
+
+    const payment = asRecord(raw.payment);
+    const txSignature =
+      asString(payment?.tx_signature) ??
+      asString(payment?.tx_hash) ??
+      asString(raw.tx_signature) ??
+      asString(raw.tx_hash) ??
+      null;
+    const paymentId =
+      asString(inputRecord.payment_id) ??
+      asString(raw.payment_id) ??
+      asString(raw.payment_request_id) ??
+      asString(raw.flow_id) ??
+      '';
+
+    return {
+      ...raw,
+      payment_id: paymentId,
+      status: normalizePaymentStatus(raw.status) ?? raw.status,
+      tx_signature: txSignature,
+      tx_hash: txSignature,
+      attribution_verified:
+        typeof raw.attribution_verified === 'boolean'
+          ? raw.attribution_verified
+          : undefined,
+      attribution_merchant_name:
+        asString(raw.merchant_name) ??
+        asString(raw.attribution_merchant_name),
+      status_reason:
+        asString(payment?.status_reason) ?? asString(raw.status_reason),
+    };
+  }
+
+  #adaptEstimateFeeOutput(
+    raw: Record<string, unknown>,
+  ): Record<string, unknown> {
+    // Legacy/mock output already carries the orchestrator fields.
+    if (
+      asString(raw.token) !== undefined &&
+      asString(raw.total_raw) !== undefined
+    ) {
+      return raw;
+    }
+
+    const tokenTotalRaw = asString(raw.token_total_raw) ?? '0';
+
+    return {
+      ...raw,
+      token:
+        this.#lastOrder?.token ??
+        '0x0000000000000000000000000000000000000000',
+      amount_raw: tokenTotalRaw,
+      fee_raw: '0',
+      total_raw: tokenTotalRaw,
+    };
+  }
+
+  // ---- Live flow bookkeeping -------------------------------------------
+
+  #buildCart(
+    merchantName: string,
+    tokenAddress: string,
+    amountRaw: string,
+    payTo: string,
+  ): LiveOrderContext {
+    const config = this.#chainConfig;
+    const tokens =
+      config?.tokens !== undefined && config.tokens.length > 0
+        ? config.tokens
+        : config?.token !== undefined
+          ? [config.token]
+          : [];
+    const token = tokens.find(
+      (candidate) =>
+        candidate.address.toLowerCase() === tokenAddress.toLowerCase(),
+    );
+    const chainId =
+      parseChainId(token?.chain_id) ??
+      parseChainId(config?.chain_id) ??
+      parseChainId(process.env.HSP_CHAIN_ID) ??
+      DEFAULT_LIVE_CHAIN_ID;
+    const network =
+      config?.networks?.find(
+        (candidate) => parseChainId(candidate.chain_id) === chainId,
+      )?.name ??
+      config?.chain_name ??
+      process.env.HSP_CHAIN_NAME?.trim() ??
+      DEFAULT_NETWORK_NAMES[chainId] ??
+      `chain-${chainId}`;
+    const coin =
+      token?.symbol ??
+      process.env.HSP_TOKEN_SYMBOL?.trim() ??
+      DEFAULT_LIVE_TOKEN_SYMBOL;
+    const decimals =
+      typeof token?.decimals === 'number'
+        ? token.decimals
+        : (envDecimals() ?? 6);
+    const protocol =
+      token?.payment_protocol ??
+      config?.payment_protocol;
+    const orderId = `order-${randomUUID()}`;
+    const paymentRequestId = `payment-${randomUUID()}`;
+    const quoteExpiresAt = rfc3339(new Date(Date.now() + CART_EXPIRY_MS));
+    const value = formatUnits(amountRaw, decimals);
+    const cartMandate: Record<string, unknown> = {
+      contents: {
+        id: orderId,
+        user_cart_confirmation_required: true,
+        cart_expiry: quoteExpiresAt,
+        payment_request: {
+          method_data: [
+            {
+              supported_methods: LIVE_SUPPORTED_METHODS,
+              data: {
+                x402Version: 2,
+                network,
+                chain_id: chainId,
+                contract_address: tokenAddress,
+                pay_to: payTo,
+                coin,
+              },
+            },
+          ],
+          details: {
+            id: paymentRequestId,
+            display_items: [
+              {
+                label: 'Item',
+                amount: { currency: 'USD', value },
+              },
+            ],
+            total: {
+              label: 'Total',
+              amount: { currency: 'USD', value },
+            },
+          },
+        },
+      },
+    };
+
+    return {
+      orderId,
+      paymentRequestId,
+      merchantName,
+      token: tokenAddress,
+      amountRaw,
+      tokenTotalRaw: amountRaw,
+      quoteExpiresAt,
+      payTo,
+      protocol,
+      cartMandate,
+    };
+  }
+
+  #contextFromCart(
+    cart: Record<string, unknown>,
+    fallback: { merchantName?: string; payTo?: string } = {},
+  ): LiveOrderContext | undefined {
+    const contents = asRecord(cart.contents);
+    const paymentRequest = asRecord(contents?.payment_request);
+    const details = asRecord(paymentRequest?.details);
+    const methodData = Array.isArray(paymentRequest?.method_data)
+      ? paymentRequest.method_data.filter(isRecord)
+      : [];
+    const method = methodData[0];
+    const data = asRecord(method?.data);
+    const orderId =
+      asString(contents?.id) ?? `order-${randomUUID()}`;
+    const paymentRequestId = asString(details?.id);
+    const tokenAddress = asString(data?.contract_address);
+    const total = asRecord(details?.total);
+    const totalAmount = asRecord(total?.amount);
+    const value = asString(totalAmount?.value);
+    const config = this.#chainConfig;
+    const token = config
+      ? (config.tokens ?? [config.token]).find(
+          (candidate) =>
+            tokenAddress !== undefined &&
+            candidate.address.toLowerCase() === tokenAddress.toLowerCase(),
+        )
+      : undefined;
+    const decimals =
+      typeof token?.decimals === 'number'
+        ? token.decimals
+        : (envDecimals() ?? 6);
+    const amountRaw = parseUnits(value, decimals);
+
+    return {
+      orderId,
+      paymentRequestId,
+      merchantName: fallback.merchantName,
+      token: tokenAddress,
+      amountRaw,
+      tokenTotalRaw: amountRaw,
+      quoteExpiresAt: asString(contents?.cart_expiry),
+      payTo: fallback.payTo ?? asString(data?.pay_to),
+      protocol: token?.payment_protocol ?? config?.payment_protocol,
+      cartMandate: cart,
+    };
+  }
+
+  #takePendingCart(
+    paymentRequestId?: string,
+  ): LiveOrderContext | undefined {
+    if (paymentRequestId !== undefined) {
+      const exact = this.#pendingCarts.get(paymentRequestId);
+
+      if (exact !== undefined) {
+        this.#pendingCarts.delete(paymentRequestId);
+        return exact;
+      }
+    }
+
+    const [key, value] = this.#pendingCarts.entries().next().value ?? [];
+
+    if (key !== undefined) {
+      this.#pendingCarts.delete(key);
+    }
+
+    return value;
+  }
+
+  #rememberOrder(context: LiveOrderContext): void {
+    this.#ordersByOrderId.set(context.orderId, context);
+
+    if (context.flowId !== undefined) {
+      this.#ordersByFlow.set(context.flowId, context);
+    }
+    if (context.paymentRequestId !== undefined) {
+      this.#ordersByPaymentRequest.set(context.paymentRequestId, context);
+    }
+
+    this.#lastOrder = context;
+  }
+
+  #prepareContext(
+    input: Record<string, unknown>,
+    raw: Record<string, unknown>,
+  ): LivePreparedContext {
+    return {
+      orderId: asString(input.order_id),
+      flowId: asString(input.flow_id) ?? asString(raw.flow_id),
+      paymentRequestId:
+        asString(input.payment_request_id) ??
+        asString(raw.payment_request_id),
+      merchantName: asString(input.merchant_name) ?? asString(raw.merchant_name),
+      cartHash: asString(raw.cart_hash),
+      paymentPayload: asRecord(raw.payment_payload),
+      paymentMandateContents: asRecord(raw.payment_mandate_contents),
+      payer: asString(raw.payer) ?? asString(input.payer),
+      payTo: asString(raw.pay_to),
+      tokenTotalRaw: asString(raw.token_total_raw),
+      quoteExpiresAt: asString(raw.quote_expires_at),
+    };
+  }
+
+  #rememberPrepared(context: LivePreparedContext): void {
+    if (context.flowId !== undefined) {
+      this.#preparedByFlow.set(context.flowId, context);
+    }
+    if (context.paymentRequestId !== undefined) {
+      this.#preparedByPaymentRequest.set(
+        context.paymentRequestId,
+        context,
+      );
+    }
+
+    this.#lastPrepared = context;
+  }
+
+  #findPrepared(
+    input: Record<string, unknown>,
+  ): LivePreparedContext | undefined {
+    const flowId = asString(input.flow_id);
+    const paymentRequestId = asString(input.payment_request_id);
+    const orderId = asString(input.order_id);
+    const order =
+      orderId !== undefined ? this.#ordersByOrderId.get(orderId) : undefined;
+
+    return (
+      (paymentRequestId !== undefined
+        ? this.#preparedByPaymentRequest.get(paymentRequestId)
+        : undefined) ??
+      (flowId !== undefined
+        ? this.#preparedByFlow.get(flowId)
+        : undefined) ??
+      (order?.flowId !== undefined
+        ? this.#preparedByFlow.get(order.flowId)
+        : undefined) ??
+      (order?.paymentRequestId !== undefined
+        ? this.#preparedByPaymentRequest.get(order.paymentRequestId)
+        : undefined)
+    );
+  }
+
+  #rememberPayment(context: LivePaymentContext): void {
+    this.#paymentsByPaymentId.set(context.paymentId, context);
+
+    if (context.orderId !== undefined) {
+      this.#paymentsByOrderId.set(context.orderId, context);
+    }
+    if (context.paymentRequestId !== undefined) {
+      this.#paymentsByPaymentRequest.set(
+        context.paymentRequestId,
+        context,
+      );
+    }
+
+    this.#lastPayment = context;
   }
 
   async #callOnce(
