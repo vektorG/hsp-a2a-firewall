@@ -51,10 +51,21 @@ function parseChainId(value: unknown): number | undefined {
   if (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) {
     return value;
   }
-  if (typeof value === 'string' && /^[0-9]+$/.test(value.trim())) {
-    const parsed = Number(value.trim());
-    if (Number.isSafeInteger(parsed) && parsed > 0) {
-      return parsed;
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+
+    if (/^0x[0-9a-fA-F]+$/.test(trimmed)) {
+      const parsed = Number.parseInt(trimmed.slice(2), 16);
+      if (Number.isSafeInteger(parsed) && parsed > 0) {
+        return parsed;
+      }
+    }
+
+    if (/^[0-9]+$/.test(trimmed)) {
+      const parsed = Number(trimmed);
+      if (Number.isSafeInteger(parsed) && parsed > 0) {
+        return parsed;
+      }
     }
   }
   return undefined;
@@ -366,6 +377,36 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
 
 function asString(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
+/**
+ * The live Gateway may encode `eip712.domain.chainId` as a `0x`-hex string
+ * (`"0xaa36a7"`). Signing and quote verification must always receive a number,
+ * so normalize the domain while leaving the rest of the typed data untouched.
+ */
+function normalizeServerTypedDataChainId(
+  raw: Record<string, unknown>,
+): Record<string, unknown> {
+  const typedData = asRecord(raw.eip712);
+  const domain = typedData !== undefined ? asRecord(typedData.domain) : undefined;
+
+  if (typedData === undefined || domain === undefined) {
+    return raw;
+  }
+
+  const chainId = parseChainId(domain.chainId);
+
+  if (chainId === undefined || chainId === domain.chainId) {
+    return raw;
+  }
+
+  return {
+    ...raw,
+    eip712: {
+      ...typedData,
+      domain: { ...domain, chainId },
+    },
+  };
 }
 
 /** Copies only the keys the live schema allows, dropping every legacy field. */
@@ -1121,8 +1162,9 @@ export class LiveHspMcpClient implements IHspMcpClient {
 
   #adaptPreparePaymentOutput(
     input: unknown,
-    raw: Record<string, unknown>,
+    output: Record<string, unknown>,
   ): Record<string, unknown> {
+    const raw = normalizeServerTypedDataChainId(output);
     const inputRecord = isRecord(input) ? input : {};
     const flowId = asString(raw.flow_id) ?? asString(inputRecord.flow_id);
     const paymentRequestId =

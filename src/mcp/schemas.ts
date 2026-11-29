@@ -44,9 +44,29 @@ export const isoDateTimeSchema = z.string().refine(
   'expected an ISO-8601 date-time string',
 );
 
+/**
+ * Chain ids arrive either as numbers or as decimal/`0x`-hex strings. The live
+ * QA `prepare_payment` payload uses `"0xaa36a7"` (11155111) inside
+ * `eip712.domain.chainId`, so both encodings normalize to a number here.
+ */
 export const chainIdSchema = z
-  .union([z.number().int().positive(), z.string().regex(/^[1-9][0-9]*$/)])
-  .transform((value) => (typeof value === 'string' ? Number(value) : value));
+  .union([
+    z.number().int().positive(),
+    z.string().regex(/^(?:[1-9][0-9]*|0x[0-9a-fA-F]+)$/),
+  ])
+  .transform((value) => (typeof value === 'string' ? Number(value) : value))
+  .refine(
+    (value) => Number.isSafeInteger(value) && value > 0,
+    'chain id must be a positive safe integer',
+  );
+
+/**
+ * A 32-byte hex hash. The live Gateway returns `cart_hash` without the `0x`
+ * prefix, while other payloads keep it, so both are accepted.
+ */
+export const hexHashSchema = z
+  .string()
+  .regex(/^(?:0x)?[0-9a-fA-F]{64}$/, 'expected a 32-byte hex hash');
 
 export const paymentStatusSchema = z.enum([
   // Legacy mock statuses.
@@ -442,7 +462,7 @@ export const preparePaymentLegacyOutputSchema = z
 export const preparePaymentLiveOutputSchema = z
   .object({
     eip712: serverTypedDataSchema,
-    cart_hash: z.string(),
+    cart_hash: hexHashSchema,
     token_total_raw: amountRawSchema,
     quote_expires_at: isoDateTimeSchema,
     pay_to: evmAddressSchema,
@@ -493,7 +513,7 @@ export const finalizePaymentLiveInputSchema = z
     signature: signatureSchema,
     payment_payload: opaquePayloadSchema,
     payment_mandate_contents: opaquePayloadSchema,
-    cart_hash: z.string(),
+    cart_hash: hexHashSchema,
   })
   .passthrough();
 
@@ -516,7 +536,7 @@ export const finalizePaymentLiveOutputSchema = z
   .object({
     payment_mandate_json: z.string(),
     payment_hash: z.string(),
-    cart_hash: z.string(),
+    cart_hash: hexHashSchema,
   })
   .passthrough();
 

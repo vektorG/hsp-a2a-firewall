@@ -79,6 +79,92 @@ function getOrderOutput() {
   return { ...orderOutput(), status: 'open', extra_status_field: 'kept' };
 }
 
+/**
+ * Exact live QA `prepare_payment` payload captured on
+ * mcp-qa.hashkeymerchant.com. `chainId` is `0x`-hex (11155111) and `cart_hash`
+ * has no `0x` prefix.
+ */
+function livePrepareOutput() {
+  const payer = '0x3333333333333333333333333333333333333333';
+  const payTo = '0x4444444444444444444444444444444444444444';
+  const cartHash =
+    'd27290a9d12e2dc16ca69443ce08d570104b9c3c19fc13da31634a208cd5920f';
+
+  return {
+    eip712: {
+      domain: {
+        name: 'USDC',
+        version: '2',
+        chainId: '0xaa36a7',
+        verifyingContract: TOKEN_ADDRESS,
+      },
+      types: {
+        EIP712Domain: [
+          { name: 'name', type: 'string' },
+          { name: 'version', type: 'string' },
+          { name: 'chainId', type: 'uint256' },
+          { name: 'verifyingContract', type: 'address' },
+        ],
+        TransferWithAuthorization: [
+          { name: 'from', type: 'address' },
+          { name: 'to', type: 'address' },
+          { name: 'value', type: 'uint256' },
+          { name: 'validAfter', type: 'uint256' },
+          { name: 'validBefore', type: 'uint256' },
+          { name: 'nonce', type: 'bytes32' },
+        ],
+      },
+      primaryType: 'TransferWithAuthorization',
+      message: {
+        from: payer,
+        to: payTo,
+        value: '1000',
+        validAfter: '0',
+        validBefore: '1798761600',
+        nonce:
+          '0x1111111111111111111111111111111111111111111111111111111111111111',
+      },
+    },
+    cart_hash: cartHash,
+    token_total_raw: '1000',
+    quote_expires_at: laterIso(),
+    pay_to: payTo,
+    payer,
+    payment_request_id: 'pr_live_1',
+    payment_details_id: 'pd_live_1',
+    payment_details_total: '0.001',
+    payment_payload: {
+      x402Version: 2,
+      scheme: 'exact',
+      network: 'eip155:11155111',
+      payload: {
+        signature: '',
+        authorization: {
+          from: payer,
+          to: payTo,
+          value: '1000',
+          validAfter: '0',
+          validBefore: '1798761600',
+          nonce:
+            '0x1111111111111111111111111111111111111111111111111111111111111111',
+        },
+      },
+    },
+    payment_mandate_contents: {
+      payment_details_id: 'pd_live_1',
+      payment_details_total: {
+        amount: { currency: 'USD', value: '0.001' },
+        label: 'Total',
+      },
+      payment_response: {
+        request_id: 'pr_live_1',
+        method_name: 'https://www.x402.org/',
+        details: { cart_hash: cartHash },
+      },
+    },
+  };
+}
+
 function prepareOutput() {
   return {
     order_id: 'order_1',
@@ -387,5 +473,49 @@ describe('schema echo integrity', () => {
       payment_mandate_contents: { mandate: 'kept' },
       unknown_extra_field: { deep: 'kept' },
     });
+  });
+});
+
+describe('live prepare_payment wire shape', () => {
+  it('accepts a hex chainId and non-0x cart_hash, normalizing chainId to a number', async () => {
+    let calls = 0;
+    const client = clientWith({
+      async callTool(name) {
+        expect(name).toBe('prepare_payment');
+        calls += 1;
+        return textResult(livePrepareOutput());
+      },
+    });
+
+    const prepared = await client.prepare_payment({
+      flow_id: 'flow_live_1',
+      payer: '0x3333333333333333333333333333333333333333',
+      protocol: 'eip3009',
+    });
+
+    expect(calls).toBe(1);
+    expect(prepared.eip712.domain.chainId).toBe(11155111);
+    expect(prepared.cart_hash).toBe(
+      'd27290a9d12e2dc16ca69443ce08d570104b9c3c19fc13da31634a208cd5920f',
+    );
+    expect(prepared.payment_details_total).toBe('0.001');
+    expect(prepared.payment_mandate_contents).toEqual({
+      payment_details_id: 'pd_live_1',
+      payment_details_total: {
+        amount: { currency: 'USD', value: '0.001' },
+        label: 'Total',
+      },
+      payment_response: {
+        request_id: 'pr_live_1',
+        method_name: 'https://www.x402.org/',
+        details: {
+          cart_hash:
+            'd27290a9d12e2dc16ca69443ce08d570104b9c3c19fc13da31634a208cd5920f',
+        },
+      },
+    });
+    expect(
+      (prepared.eip712.message as Record<string, unknown>).value,
+    ).toBe('1000');
   });
 });
