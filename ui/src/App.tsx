@@ -389,7 +389,9 @@ export default function App() {
                 and the server&apos;s quote before anything is signed.
               </p>
               <div className="hero-links">
-                <a href="#trace">See the trace</a>
+                <a className="button-primary" href="#trace">
+                  See the trace
+                </a>
                 <a href={GITHUB_URL} target="_blank" rel="noreferrer">
                   GitHub
                 </a>

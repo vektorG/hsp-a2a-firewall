@@ -23,8 +23,10 @@ const LIVE_EVIDENCE_FILES = import.meta.glob(
 ) as Record<string, unknown>;
 
 interface LivePaymentEvidence {
-  txHash: string;
+  txHash?: string;
   explorerUrl?: string;
+  receiptTxHash?: string;
+  receiptExplorerUrl?: string;
 }
 
 function firstString(
@@ -38,6 +40,14 @@ function firstString(
     }
   }
   return undefined;
+}
+
+function validTxHash(value: string | undefined): value is string {
+  return Boolean(value && /^0x[0-9a-fA-F]{64}$/.test(value));
+}
+
+function isHttpUrl(value: string | undefined): value is string {
+  return Boolean(value && /^https?:\/\//.test(value));
 }
 
 function readLivePayment(value: unknown): LivePaymentEvidence | null {
@@ -54,19 +64,34 @@ function readLivePayment(value: unknown): LivePaymentEvidence | null {
     'tx_signature',
     'hash',
   ]);
-  if (!txHash || !/^0x[0-9a-fA-F]{64}$/.test(txHash)) {
+  const receiptTxHash = firstString(value, [
+    'receiptTxHash',
+    'receipt_tx_hash',
+    'receiptHash',
+    'receipt_hash',
+  ]);
+
+  if (!validTxHash(txHash) && !validTxHash(receiptTxHash)) {
     return null;
   }
 
-  const explorerUrl = firstString(value, [
-    'explorerUrl',
-    'explorer_url',
-    'txUrl',
-    'tx_url',
-    'url',
-  ]);
-
-  return { txHash, explorerUrl };
+  return {
+    txHash: validTxHash(txHash) ? txHash : undefined,
+    explorerUrl: firstString(value, [
+      'explorerUrl',
+      'explorer_url',
+      'txUrl',
+      'tx_url',
+      'url',
+    ]),
+    receiptTxHash: validTxHash(receiptTxHash) ? receiptTxHash : undefined,
+    receiptExplorerUrl: firstString(value, [
+      'receiptExplorerUrl',
+      'receipt_explorer_url',
+      'receiptUrl',
+      'receipt_url',
+    ]),
+  };
 }
 
 const LIVE_PAYMENT = readLivePayment(Object.values(LIVE_EVIDENCE_FILES)[0]);
@@ -102,6 +127,65 @@ function decisionDetails(
     }
   }
   return undefined;
+}
+
+function mismatchAmounts(
+  record: PaymentRecord,
+): { expected: string; actual: string } | null {
+  for (const event of record.trace) {
+    const meta = metaOf(event);
+    if (
+      meta.reason === 'POLICY_MISMATCH' &&
+      typeof meta.expected === 'string' &&
+      typeof meta.actual === 'string' &&
+      meta.expected !== meta.actual
+    ) {
+      return { expected: meta.expected, actual: meta.actual };
+    }
+  }
+  return null;
+}
+
+function runDecisionDetails(
+  record: PaymentRecord,
+): Record<string, unknown> | undefined {
+  for (const event of record.trace) {
+    const details = decisionDetails(metaOf(event));
+    if (details) {
+      return details;
+    }
+  }
+  return undefined;
+}
+
+function verdictSummary(record: PaymentRecord): string {
+  if (record.status === 'running') {
+    return 'Running: trace is streaming from the state machine.';
+  }
+
+  if (record.status === 'SETTLED') {
+    return 'Settled: payment authorized, attributed and receipt anchored.';
+  }
+
+  const reason = record.outcome?.reason ?? 'BLOCKED';
+
+  if (reason === 'POLICY_MISMATCH') {
+    const mismatch = mismatchAmounts(record);
+    if (mismatch) {
+      return `Blocked before signing: quote ${amountText(record, mismatch.actual)} did not match the approved ${amountText(record, mismatch.expected)}.`;
+    }
+    return 'Blocked before signing: the server quote did not match the approved intent.';
+  }
+
+  if (reason === 'EXCEEDS_DAILY_LIMIT') {
+    const details = runDecisionDetails(record);
+    if (details) {
+      return `Blocked before order creation: ${amountText(record, details.amount)} would exceed the ${amountText(record, details.dailyLimit)} daily limit.`;
+    }
+    return 'Blocked before order creation: the daily limit would be exceeded.';
+  }
+
+  return `Blocked before the signer: ${reason}.`;
 }
 
 function eventDetail(record: PaymentRecord, event: TraceEvent): string {
@@ -140,6 +224,10 @@ function eventDetail(record: PaymentRecord, event: TraceEvent): string {
       return `Denied with ${denied}.`;
     }
     if (meta.phase === 'post_quote') {
+      const mismatch = mismatchAmounts(record);
+      if (mismatch) {
+        return `Post-quote check detected the tampered ${amountText(record, mismatch.actual)} quote instead of the approved ${amountText(record, mismatch.expected)}, before signing.`;
+      }
       return `Quote matches the approved intent at ${amountText(record, meta.quotedTotalRaw)}.`;
     }
     const details = decision && isRecord(decision.details) ? decision.details : undefined;
@@ -260,27 +348,49 @@ function Evidence({ record }: { record: PaymentRecord }) {
 
 function LivePayment({
   evidence,
-  href,
+  paymentHref,
+  receiptHref,
 }: {
   evidence: LivePaymentEvidence;
-  href: string;
+  paymentHref?: string;
+  receiptHref?: string;
 }) {
   return (
     <div className="live-payment">
       <h3>Live payment</h3>
       <dl className="live-payment-list">
-        <dt>Transaction</dt>
-        <dd>
-          <a
-            className="hash"
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            title={evidence.txHash}
-          >
-            {shortHash(evidence.txHash, 12, 10)}
-          </a>
-        </dd>
+        {evidence.txHash && paymentHref ? (
+          <>
+            <dt>Sepolia payment</dt>
+            <dd>
+              <a
+                className="hash"
+                href={paymentHref}
+                target="_blank"
+                rel="noreferrer"
+                title={evidence.txHash}
+              >
+                {shortHash(evidence.txHash, 12, 10)}
+              </a>
+            </dd>
+          </>
+        ) : null}
+        {evidence.receiptTxHash && receiptHref ? (
+          <>
+            <dt>HSK Testnet receipt</dt>
+            <dd>
+              <a
+                className="hash"
+                href={receiptHref}
+                target="_blank"
+                rel="noreferrer"
+                title={evidence.receiptTxHash}
+              >
+                {shortHash(evidence.receiptTxHash, 12, 10)}
+              </a>
+            </dd>
+          </>
+        ) : null}
       </dl>
     </div>
   );
@@ -309,14 +419,20 @@ export function TracePanel({
     onSelect(TRACE_SCENARIOS[next].id);
   }
 
-  const liveExplorer = LIVE_PAYMENT?.explorerUrl;
-  const liveHref =
-    LIVE_PAYMENT &&
-    (liveExplorer && /^https?:\/\//.test(liveExplorer)
-      ? liveExplorer
+  const livePaymentHref = LIVE_PAYMENT?.txHash
+    ? isHttpUrl(LIVE_PAYMENT.explorerUrl)
+      ? LIVE_PAYMENT.explorerUrl
       : record
         ? `${record.chain.explorer_tx_url}${LIVE_PAYMENT.txHash}`
-        : undefined);
+        : undefined
+    : undefined;
+  const liveReceiptHref = LIVE_PAYMENT?.receiptTxHash
+    ? isHttpUrl(LIVE_PAYMENT.receiptExplorerUrl)
+      ? LIVE_PAYMENT.receiptExplorerUrl
+      : record?.receipt.explorerTxUrl
+        ? `${record.receipt.explorerTxUrl}${LIVE_PAYMENT.receiptTxHash}`
+        : undefined
+    : undefined;
 
   return (
     <>
@@ -373,6 +489,18 @@ export function TracePanel({
         <div className="trace-main">
           {record ? (
             <>
+              <p
+                className={cn(
+                  'verdict',
+                  record.status === 'FAILED'
+                    ? 'verdict-bad'
+                    : record.status === 'SETTLED'
+                      ? 'verdict-ok'
+                      : 'verdict-accent',
+                )}
+              >
+                {verdictSummary(record)}
+              </p>
               <TraceTable record={record} animate={animate} />
               <p className="footnote">
                 Recorded trace. Payment and receipt hashes are fixtures; the
@@ -388,8 +516,12 @@ export function TracePanel({
         {record ? <Evidence record={record} /> : null}
       </div>
 
-      {LIVE_PAYMENT && liveHref ? (
-        <LivePayment evidence={LIVE_PAYMENT} href={liveHref} />
+      {LIVE_PAYMENT && (livePaymentHref || liveReceiptHref) ? (
+        <LivePayment
+          evidence={LIVE_PAYMENT}
+          paymentHref={livePaymentHref}
+          receiptHref={liveReceiptHref}
+        />
       ) : null}
     </>
   );

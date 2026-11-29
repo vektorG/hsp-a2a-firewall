@@ -384,6 +384,29 @@ button {
   font-size: 13px;
 }
 
+.verdict {
+  margin-bottom: 20px;
+  padding: 4px 0 4px 12px;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.verdict-bad {
+  border-left-color: var(--bad);
+  color: var(--text);
+}
+
+.verdict-ok {
+  border-left-color: var(--ok);
+  color: var(--text);
+}
+
+.verdict-accent {
+  border-left-color: var(--accent);
+  color: var(--text);
+}
+
 /* Trace table */
 
 .trace-grid {
@@ -535,8 +558,8 @@ button {
 
 .live-payment-list {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  max-width: 440px;
+  grid-template-columns: 140px minmax(0, 1fr);
+  max-width: 480px;
   margin-top: 10px;
 }
 
@@ -642,6 +665,9 @@ button {
 }
 
 .button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   height: 40px;
   padding: 0 20px;
   border: 0;
@@ -650,6 +676,7 @@ button {
   color: var(--bg);
   font-size: 15px;
   font-weight: 600;
+  text-decoration: none;
 }
 
 .button-primary:hover {
