@@ -1,7 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { PolicyFile } from '../types';
-import { cn } from '../lib/format';
-import { Panel, Tag } from './Panel';
 
 interface PolicyPanelProps {
   policy: PolicyFile;
@@ -14,7 +12,7 @@ interface PolicyPanelProps {
 type SaveState =
   | { kind: 'idle' }
   | { kind: 'saving' }
-  | { kind: 'saved'; at: string }
+  | { kind: 'saved' }
   | { kind: 'error'; message: string };
 
 const UNSIGNED_INTEGER = /^(?:0|[1-9][0-9]*)$/;
@@ -78,10 +76,7 @@ export function PolicyPanel({
 
     try {
       const saved = await onSave(next);
-      setState({
-        kind: 'saved',
-        at: new Date().toLocaleTimeString([], { hour12: false }),
-      });
+      setState({ kind: 'saved' });
       setMaxTxAmount(saved.maxTxAmount);
       setDailyLimit(saved.dailyLimit);
       setMerchants(saved.allowedMerchants.join(', '));
@@ -95,36 +90,28 @@ export function PolicyPanel({
   }
 
   return (
-    <Panel
-      title="Spend policy"
-      subtitle="Evaluated twice: before create_order and again on the server quote."
-      actions={
-        <>
-          <Tag mono>pre-sign gate</Tag>
-          <Tag>persisted</Tag>
-        </>
-      }
-    >
-      <form onSubmit={submit} className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block">
-            <span className="label mb-1.5 block">
-              Max transaction (base units)
-            </span>
+    <div className="policy-form">
+      <h3>Spend policy</h3>
+      <p className="panel-note">
+        Checked before order creation and again against the server quote.
+      </p>
+
+      <form onSubmit={submit}>
+        <div className="form-grid">
+          <label className="field">
+            <span>Max transaction (base units)</span>
             <input
-              className="field font-mono"
+              className="input mono"
               value={maxTxAmount}
               onChange={(event) => setMaxTxAmount(event.target.value)}
               inputMode="numeric"
               spellCheck={false}
             />
           </label>
-          <label className="block">
-            <span className="label mb-1.5 block">
-              Daily limit (base units)
-            </span>
+          <label className="field">
+            <span>Daily limit (base units)</span>
             <input
-              className="field font-mono"
+              className="input mono"
               value={dailyLimit}
               onChange={(event) => setDailyLimit(event.target.value)}
               inputMode="numeric"
@@ -133,76 +120,63 @@ export function PolicyPanel({
           </label>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 rounded-md border border-edge bg-canvas/30 px-3 py-2.5 text-xs text-muted">
-          <span className="text-ink">{chainName}</span>
-          <span className="text-faint">·</span>
-          <span className="font-mono">
-            {tokenSymbol} / {tokenDecimals} decimals
-          </span>
-          <span className="ml-auto text-[11px] text-faint">
-            Over-limit demo = maxTx + 1
-          </span>
-        </div>
+        <p className="form-help">
+          {chainName}, {tokenSymbol} with {tokenDecimals} decimals. The daily
+          limit demo uses the max transaction amount plus one.
+        </p>
 
-        <label className="block">
-          <span className="label mb-1.5 block">
-            Allowed merchants (comma separated)
-          </span>
+        <label className="field">
+          <span>Allowed merchants (comma separated)</span>
           <input
-            className="field"
+            className="input"
             value={merchants}
             onChange={(event) => setMerchants(event.target.value)}
             spellCheck={false}
           />
         </label>
 
-        <label className="block">
-          <span className="label mb-1.5 block">
-            Allowed tokens (one address per line)
-          </span>
+        <label className="field">
+          <span>Allowed tokens (one address per line)</span>
           <textarea
-            className="field min-h-[96px] resize-y font-mono leading-relaxed"
+            className="input textarea mono"
             value={tokens}
             onChange={(event) => setTokens(event.target.value)}
             spellCheck={false}
           />
         </label>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="form-actions">
           <button
             type="submit"
             disabled={state.kind === 'saving'}
-            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-hover disabled:cursor-wait disabled:opacity-50"
+            className="button-primary"
           >
-            {state.kind === 'saving' ? 'Saving…' : 'Save policy'}
+            Save policy
           </button>
 
           {state.kind === 'saved' ? (
-            <span className="text-xs text-success">
-              Saved to data/policy.json · {state.at}
+            <span className="form-status">
+              <span className="dot dot-ok" aria-hidden="true" />
+              Saved
             </span>
           ) : null}
           {state.kind === 'error' ? (
-            <span className="text-xs text-danger">{state.message}</span>
+            <span className="form-status">
+              <span className="dot dot-bad" aria-hidden="true" />
+              {state.message}
+            </span>
           ) : null}
           {state.kind === 'idle' ? (
-            <span className="text-xs text-faint">
-              Edits apply to the next demo run.
-            </span>
+            <span className="form-idle">Edits apply to the next demo run.</span>
           ) : null}
         </div>
 
-        <div
-          className={cn(
-            'rounded-md border-l-2 pl-3 text-xs leading-relaxed text-faint',
-            state.kind === 'error' ? 'border-danger/60' : 'border-edge',
-          )}
-        >
+        <p className="form-note">
           A denied intent never reaches the signer. The post-quote check
           re-validates the server total against the approved intent before any
           EIP-712 signature is produced.
-        </div>
+        </p>
       </form>
-    </Panel>
+    </div>
   );
 }

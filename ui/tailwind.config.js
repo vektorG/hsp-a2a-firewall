@@ -4,25 +4,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#0B0D12',
-        surface: '#12151E',
-        elevated: '#181C28',
-        edge: '#222634',
-        'edge-hover': '#2F3548',
-        ink: '#F3F4F6',
-        muted: '#94A3B8',
-        faint: '#64748B',
-        accent: {
-          DEFAULT: '#6E56CF',
-          hover: '#7C66DC',
-        },
-        success: '#10B981',
-        danger: '#EF4444',
-        warning: '#F59E0B',
+        canvas: '#0E0D13',
+        panel: '#14131A',
+        line: '#26242E',
+        ink: '#E9E7F0',
+        muted: '#8D899B',
+        accent: '#8B7CF6',
+        ok: '#3FB68B',
+        bad: '#E5534B',
       },
       fontFamily: {
         sans: [
-          'Inter',
+          'Hanken Grotesk',
           'ui-sans-serif',
           'system-ui',
           '-apple-system',

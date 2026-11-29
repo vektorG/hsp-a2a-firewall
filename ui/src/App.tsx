@@ -8,14 +8,11 @@ import type {
   ServerConfig,
   StreamEvent,
 } from './types';
-import { cn } from './lib/format';
+import { formatAmount } from './lib/format';
 import { ChainConfigPanel } from './components/ChainConfigPanel';
-import { DemoControls } from './components/DemoControls';
-import { ArchitecturePanel, EvidencePanel } from './components/Evidence';
+import { HowItWorks } from './components/HowItWorks';
 import { PolicyPanel } from './components/PolicyPanel';
-import { ReceiptPanel } from './components/ReceiptPanel';
-import { RoadmapPanel, WhyPanel } from './components/Roadmap';
-import { Timeline } from './components/Timeline';
+import { TracePanel } from './components/TracePanel';
 import {
   GITHUB_URL,
   STATIC_PAYMENTS,
@@ -24,22 +21,11 @@ import {
   TEAM_NAME,
 } from './staticPreview';
 
-/**
- * Judges should land on the attack being blocked, not the happy path, so the
- * firewall's core value is visible on first load.
- */
 const DEFAULT_STATIC_SCENARIO: ScenarioId = 'tampered-quote';
 const DEFAULT_STATIC_ID: string | null =
   staticPaymentForScenario(DEFAULT_STATIC_SCENARIO)?.id ?? null;
 
 type Mode = 'loading' | 'live' | 'static';
-type Tab = 'debugger' | 'policy' | 'architecture';
-
-const TABS: Array<{ id: Tab; label: string }> = [
-  { id: 'debugger', label: 'Debugger' },
-  { id: 'policy', label: 'Policy & Network' },
-  { id: 'architecture', label: 'Architecture' },
-];
 
 const IS_GITHUB_PAGES =
   typeof window !== 'undefined' &&
@@ -64,55 +50,53 @@ function upsertPayment(
   );
 }
 
-function ShieldMark() {
+function findTampered(payments: PaymentRecord[]): PaymentRecord | undefined {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      aria-hidden
-    >
-      <path d="M12 3 5 6v5.2c0 4.4 2.9 8.2 7 9.8 4.1-1.6 7-5.4 7-9.8V6l-7-3Z" />
-      <path d="M9.2 12.1l1.9 1.9 3.8-3.9" />
-    </svg>
+    payments.find((payment) => payment.scenario === 'tampered-quote') ??
+    STATIC_PAYMENTS.find((payment) => payment.scenario === 'tampered-quote')
   );
 }
 
-function TabButtons({
-  tab,
-  onChange,
-  className,
-}: {
-  tab: Tab;
-  onChange: (tab: Tab) => void;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        'flex items-center gap-1 rounded-lg border border-edge bg-surface p-1',
-        className,
-      )}
-    >
-      {TABS.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          onClick={() => onChange(item.id)}
-          className={cn(
-            'rounded-md px-3 py-1.5 text-sm font-medium transition',
-            tab === item.id
-              ? 'bg-elevated text-ink'
-              : 'text-muted hover:text-ink',
-          )}
-        >
-          {item.label}
-        </button>
-      ))}
-    </div>
+function mismatchFigures(record: PaymentRecord | undefined): {
+  approved: string | undefined;
+  quote: string | undefined;
+  signerCalled: boolean;
+  result: string;
+} {
+  let approved = record?.request.amountRaw;
+  let quote: string | undefined;
+  let result = record?.outcome?.reason ?? 'POLICY_MISMATCH';
+
+  for (const event of record?.trace ?? []) {
+    const meta = event.meta;
+    if (!meta) {
+      continue;
+    }
+    if (
+      meta.reason === 'POLICY_MISMATCH' &&
+      typeof meta.expected === 'string' &&
+      typeof meta.actual === 'string'
+    ) {
+      approved = meta.expected;
+      quote = meta.actual;
+    }
+  }
+
+  const signerCalled = (record?.trace ?? []).some(
+    (event) => event.toState === 'SIGNED',
   );
+
+  return { approved, quote, signerCalled, result };
+}
+
+function amountWithSymbol(
+  record: PaymentRecord | undefined,
+  raw: string | undefined,
+): string {
+  if (!record || !raw || !/^\d+$/.test(raw)) {
+    return '—';
+  }
+  return `${formatAmount(raw, record.chain.token.decimals)} ${record.chain.token.symbol}`;
 }
 
 export default function App() {
@@ -133,7 +117,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState<ScenarioId | null>(null);
   const [switching, setSwitching] = useState(false);
-  const [tab, setTab] = useState<Tab>('debugger');
+  const [scenario, setScenario] = useState<ScenarioId>(DEFAULT_STATIC_SCENARIO);
   const activeIdRef = useRef<string | null>(null);
 
   function enterStaticPreview(): void {
@@ -141,6 +125,7 @@ export default function App() {
     setConfig(staticConfig());
     setPayments([...STATIC_PAYMENTS]);
     setActiveId(DEFAULT_STATIC_ID);
+    setScenario(DEFAULT_STATIC_SCENARIO);
     setConnected(false);
     setError(null);
     setLoading(false);
@@ -252,20 +237,31 @@ export default function App() {
     };
   }, [mode]);
 
-  async function runScenario(scenario: ScenarioId): Promise<void> {
+  const active =
+    payments.find((payment) => payment.id === activeId) ?? payments[0] ?? null;
+
+  useEffect(() => {
+    if (active?.scenario) {
+      setScenario(active.scenario);
+    }
+    // Only follow a new record, not every SSE trace append.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active?.id]);
+
+  async function runScenario(next: ScenarioId): Promise<void> {
     setError(null);
 
     if (mode === 'static') {
-      const record = staticPaymentForScenario(scenario);
+      const record = staticPaymentForScenario(next);
       if (record) {
         setActiveId(record.id);
       }
       return;
     }
 
-    setRunning(scenario);
+    setRunning(next);
     try {
-      const record = await api.runDemo(scenario);
+      const record = await api.runDemo(next);
       setPayments((current) => upsertPayment(current, record));
       setActiveId(record.id);
     } catch (cause) {
@@ -273,6 +269,14 @@ export default function App() {
     } finally {
       setRunning(null);
     }
+  }
+
+  async function selectScenario(next: ScenarioId): Promise<void> {
+    setScenario(next);
+    if (mode !== 'static' && active?.scenario === next) {
+      return;
+    }
+    await runScenario(next);
   }
 
   async function savePolicy(policy: PolicyFile): Promise<PolicyFile> {
@@ -311,244 +315,181 @@ export default function App() {
     }
   }
 
-  const active =
-    payments.find((payment) => payment.id === activeId) ?? payments[0] ?? null;
-  const otherProfile =
-    config?.profiles.find((profile) => profile.id !== config.activeProfile) ??
-    null;
-
   if (loading && !config) {
     return (
-      <div className="flex min-h-screen items-center justify-center px-6">
-        <div className="w-full max-w-sm rounded-lg border border-edge bg-surface p-8 text-center">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-md border border-accent/35 bg-accent/[0.12] text-accent">
-            <ShieldMark />
-          </div>
-          <div className="mt-4 text-sm font-medium text-ink">
-            Connecting to the trace server…
-          </div>
-          <div className="mt-1 font-mono text-[11px] text-faint">
-            {API_BASE}
-          </div>
-          {error ? (
-            <div className="mt-4 rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
-              {error}
-            </div>
-          ) : null}
-        </div>
+      <div className="boot" id="top">
+        <p className="wordmark">A2A Payment Firewall</p>
+        <p className="boot-note">Connecting to trace server</p>
+        {error ? (
+          <p className="boot-note" role="alert">
+            <span className="dot dot-bad" aria-hidden="true" />
+            {error}
+          </p>
+        ) : null}
       </div>
     );
   }
 
+  const tampered = findTampered(payments);
+  const figures = mismatchFigures(tampered);
+  const heroReason = tampered?.outcome?.reason ?? figures.result;
+
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-30 border-b border-edge bg-canvas/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-accent/35 bg-accent/[0.12] text-accent">
-              <ShieldMark />
-            </span>
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-[15px] font-semibold text-ink">
-                A2A Payment Firewall
-              </span>
-              <span className="hidden rounded-full border border-edge bg-elevated px-2 py-0.5 text-[11px] text-muted sm:inline-flex">
-                {TEAM_NAME}
-              </span>
-            </div>
-          </div>
-
-          <TabButtons tab={tab} onChange={setTab} className="hidden md:flex" />
-
-          <div className="flex items-center gap-2">
-            {config ? (
-              <button
-                type="button"
-                disabled={switching || !otherProfile}
-                onClick={() => {
-                  if (otherProfile) {
-                    void switchProfile(otherProfile.id);
-                  }
-                }}
-                title={
-                  otherProfile
-                    ? `Switch to ${otherProfile.chainName}`
-                    : 'Network profile'
+    <div id="top" className="site">
+      <header className="site-header">
+        <div className="wrap header-inner">
+          <a className="wordmark" href="#top">
+            A2A Payment Firewall
+          </a>
+          <nav className="main-nav" aria-label="Sections">
+            <a href="#trace">Trace</a>
+            <a href="#policy">Policy</a>
+            <a href="#how-it-works">How it works</a>
+          </nav>
+          <div className="header-right">
+            <label className="sr-only" htmlFor="chain-select">
+              Chain
+            </label>
+            <select
+              id="chain-select"
+              className="chain-select"
+              value={config?.activeProfile ?? ''}
+              disabled={switching || !config}
+              onChange={(event) => {
+                if (config && event.target.value !== config.activeProfile) {
+                  void switchProfile(event.target.value as ProfileId);
                 }
-                className="hidden items-center gap-2 rounded-full border border-edge bg-surface px-3 py-1.5 text-xs text-muted transition hover:border-edge-hover hover:text-ink disabled:cursor-wait disabled:opacity-60 sm:inline-flex"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-success" />
-                <span className="text-ink">
-                  {config.chain.chain_name ?? config.chain.chain_id}
-                </span>
-                <span className="text-faint">·</span>
-                <span className="font-mono text-faint">
-                  {config.chain.chain_id}
-                </span>
-                <svg
-                  viewBox="0 0 16 16"
-                  className="h-3 w-3 text-faint"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  aria-hidden
-                >
-                  <path d="M4 6l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            ) : null}
-
-            {mode === 'static' ? (
-              <span
-                title="Recorded traces replayed client-side — no live gateway calls."
-                className="hidden items-center gap-2 rounded-full border border-accent/30 bg-accent/[0.10] px-3 py-1.5 text-xs text-accent sm:inline-flex"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                Static Trace Demo
-              </span>
-            ) : (
-              <span className="hidden items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3 py-1.5 text-xs text-success sm:inline-flex">
-                <span
-                  className={cn(
-                    'h-1.5 w-1.5 rounded-full',
-                    connected ? 'bg-success' : 'bg-danger',
-                  )}
-                />
-                Live SSE
-              </span>
-            )}
-
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-md border border-edge bg-surface px-3 py-1.5 text-xs text-muted transition hover:border-edge-hover hover:text-ink"
+              }}
             >
-              GitHub ↗
+              {(config?.profiles ?? []).map((profile) => (
+                <option key={profile.id} value={profile.id}>
+                  {profile.chainName} {profile.chainId}
+                </option>
+              ))}
+            </select>
+            <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+              GitHub
             </a>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 sm:py-6">
-        <TabButtons
-          tab={tab}
-          onChange={setTab}
-          className="mb-4 w-full justify-between md:hidden"
-        />
+      <main>
+        <section className="hero">
+          <div className="wrap hero-grid">
+            <div>
+              <h1>
+                The agent asked to pay 1.25 USDC. The approved amount was 0.25.
+              </h1>
+              <p className="hero-copy">
+                A2A Payment Firewall checks every payment against your policy
+                and the server&apos;s quote before anything is signed.
+              </p>
+              <div className="hero-links">
+                <a href="#trace">See the trace</a>
+                <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+                  GitHub
+                </a>
+              </div>
+            </div>
 
-        {error && config ? (
-          <div className="mb-4 rounded-md border border-danger/30 bg-danger/10 px-4 py-2.5 text-xs text-danger">
-            {error}
+            <div className="hero-panel" aria-label="Tampered quote result">
+              <p className="hero-panel-head">Tampered quote</p>
+              <dl className="def-list">
+                <div className="def-row">
+                  <dt>Approved intent</dt>
+                  <dd className="amount">
+                    {amountWithSymbol(tampered, figures.approved)}
+                  </dd>
+                </div>
+                <div className="def-row">
+                  <dt>Server quote</dt>
+                  <dd className="amount">
+                    {amountWithSymbol(tampered, figures.quote)}
+                  </dd>
+                </div>
+                <div className="def-row">
+                  <dt>Signer called</dt>
+                  <dd>{figures.signerCalled ? 'Yes' : 'No'}</dd>
+                </div>
+                <div className="def-row">
+                  <dt>Result</dt>
+                  <dd className="bad">{heroReason}</dd>
+                </div>
+              </dl>
+            </div>
           </div>
-        ) : null}
+        </section>
 
-        {!config ? null : tab === 'debugger' ? (
-          <div className="space-y-5">
-            <DemoControls
-              scenarios={config.scenarios}
-              records={payments}
-              activeScenario={active?.scenario}
+        <section id="trace" className="section">
+          <div className="wrap">
+            <div className="section-head">
+              <h2>Trace</h2>
+              <p className="section-note">
+                One state machine, three representative runs.
+              </p>
+            </div>
+            {error ? (
+              <p className="error-note" role="alert">
+                <span className="dot dot-bad" aria-hidden="true" />
+                {error}
+              </p>
+            ) : null}
+            <TracePanel
+              record={active}
+              activeScenario={scenario}
               running={running}
-              error={null}
-              mode={mode === 'static' ? 'static' : 'live'}
-              onRun={(scenario) => {
-                void runScenario(scenario);
+              onSelect={(next) => {
+                void selectScenario(next);
               }}
             />
+          </div>
+        </section>
 
-            {payments.length > config.scenarios.length ? (
-              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-edge bg-surface px-3 py-2">
-                <span className="text-xs text-faint">Recent runs</span>
-                {payments.slice(0, 12).map((payment) => (
-                  <button
-                    key={payment.id}
-                    type="button"
-                    onClick={() => setActiveId(payment.id)}
-                    className={cn(
-                      'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[11px] transition',
-                      payment.id === active?.id
-                        ? 'border-accent/40 bg-accent/[0.12] text-ink'
-                        : 'border-edge bg-canvas/40 text-muted hover:border-edge-hover hover:text-ink',
-                    )}
-                  >
-                    {payment.id}
-                    <span className="text-faint">·</span>
-                    <span
-                      className={
-                        payment.status === 'FAILED'
-                          ? 'text-danger'
-                          : payment.status === 'SETTLED'
-                            ? 'text-success'
-                            : 'text-warning'
-                      }
-                    >
-                      {payment.status}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
-
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-              <div className="min-w-0 lg:col-span-8">
-                <Timeline
-                  record={active}
+        <section id="policy" className="section">
+          <div className="wrap">
+            <div className="section-head">
+              <h2>Policy</h2>
+              <p className="section-note">
+                Edit the spend limits, then inspect the chain values the server
+                actually returns.
+              </p>
+            </div>
+            {config ? (
+              <div className="policy-grid">
+                <PolicyPanel
+                  policy={config.policy}
+                  chainName={config.chain.chain_name ?? String(config.chain.chain_id)}
+                  tokenSymbol={config.chain.token.symbol}
+                  tokenDecimals={config.chain.token.decimals}
+                  onSave={savePolicy}
+                />
+                <ChainConfigPanel
+                  config={config}
                   mode={mode === 'static' ? 'static' : 'live'}
                 />
               </div>
-              <div className="space-y-5 lg:col-span-4">
-                <ReceiptPanel record={active} />
-                <EvidencePanel />
-              </div>
-            </div>
+            ) : null}
           </div>
-        ) : tab === 'policy' ? (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <PolicyPanel
-              policy={config.policy}
-              chainName={config.chain.chain_name ?? String(config.chain.chain_id)}
-              tokenSymbol={config.chain.token.symbol}
-              tokenDecimals={config.chain.token.decimals}
-              onSave={savePolicy}
-            />
-            <ChainConfigPanel
-              config={config}
-              switching={switching}
-              mode={mode === 'static' ? 'static' : 'live'}
-              onSwitchProfile={(profile) => {
-                void switchProfile(profile);
-              }}
-            />
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <ArchitecturePanel />
-            </div>
-            <div className="space-y-5 lg:col-span-7">
-              <WhyPanel />
-              <RoadmapPanel />
-            </div>
-          </div>
-        )}
+        </section>
+
+        <HowItWorks />
       </main>
 
-      <footer className="mx-auto w-full max-w-[1440px] px-4 pb-8 pt-2 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-edge pt-4 text-xs text-faint">
-          <span>
-            A2A Payment Firewall · Team {TEAM_NAME} · HashKey Horizon Seoul
-            Track 2
-          </span>
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="text-muted transition hover:text-ink"
-          >
-            GitHub ↗
-          </a>
+      <footer className="site-footer">
+        <div className="wrap footer-inner">
+          <div className="footer-meta">
+            <span>Team {TEAM_NAME}</span>
+            <span>HashKey Horizon Seoul, Track 2</span>
+            <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+          </div>
+          <span className="footer-demo">Static trace demo</span>
         </div>
+        <span className="sr-only">
+          {connected ? 'Live stream connected' : 'Live stream idle'}
+        </span>
       </footer>
     </div>
   );
