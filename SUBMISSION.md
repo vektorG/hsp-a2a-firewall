@@ -3,7 +3,7 @@
 **Team:** `kolit_vlom`
 **GitHub:** https://github.com/vektorG/hsp-a2a-firewall
 **Demo Website:** https://vektorg.github.io/hsp-a2a-firewall
-**Demo Video:** `TBD — recording`
+**Demo Video:** `https://youtu.be/CaIgriUkDW0`
 
 ---
 

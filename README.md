@@ -2,7 +2,7 @@
 
 Deterministic spending guardrails for autonomous agent-to-agent payments via HashKey Smart Payment (HSP) MCP.
 
-Demo video: `TBD — recording`
+Demo video: `https://youtu.be/CaIgriUkDW0`
 
 ---
 
