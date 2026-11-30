@@ -13,10 +13,10 @@
   - Explorer: https://sepolia.etherscan.io/tx/0xb1abecfc10be03f229acc5270c7649c43c7d2e24b4aae1d09379a1a0fa522101
 - **Live On-Chain Receipt (`AgentReceiptRegistry`, HashKey Chain Testnet, chainId 133):**
   - Tx Hash: `0xe8bcf1c8c4bccf605c1acf11126940f6be22123a9414f49f2c80964ca2cf55ed`
-  - Explorer: https://testnet-explorer.hsk.xyz/tx/0xe8bcf1c8c4bccf605c1acf11126940f6be22123a9414f49f2c80964ca2cf55ed
+  - Explorer: https://testnet-explorer.hskchain.net/tx/0xe8bcf1c8c4bccf605c1acf11126940f6be22123a9414f49f2c80964ca2cf55ed
 - **Deployed Contract (`AgentReceiptRegistry`, HashKey Chain Testnet):**
   - Address: `0x5a2e50040dd7242231ee593cf61f5d34e15ef121`
-  - Explorer: https://testnet-explorer.hsk.xyz/address/0x5a2e50040dd7242231ee593cf61f5d34e15ef121
+  - Explorer: https://testnet-explorer.hskchain.net/address/0x5a2e50040dd7242231ee593cf61f5d34e15ef121
 
 ---
 
