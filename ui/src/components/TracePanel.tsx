@@ -10,91 +10,13 @@ import {
   formatTime,
   shortHash,
 } from '../lib/format';
+import { LiveLedger } from './LiveLedger';
 
 const TRACE_SCENARIOS: Array<{ id: ScenarioId; label: string }> = [
   { id: 'happy', label: 'Authorized payment' },
   { id: 'tampered-quote', label: 'Tampered quote' },
   { id: 'over-limit', label: 'Daily limit' },
 ];
-
-const LIVE_EVIDENCE_FILES = import.meta.glob(
-  '../../../data/live-evidence.json',
-  { eager: true, import: 'default' },
-) as Record<string, unknown>;
-
-interface LivePaymentEvidence {
-  txHash?: string;
-  explorerUrl?: string;
-  receiptTxHash?: string;
-  receiptExplorerUrl?: string;
-}
-
-function firstString(
-  source: Record<string, unknown>,
-  keys: string[],
-): string | undefined {
-  for (const key of keys) {
-    const value = source[key];
-    if (typeof value === 'string' && value.trim()) {
-      return value.trim();
-    }
-  }
-  return undefined;
-}
-
-function validTxHash(value: string | undefined): value is string {
-  return Boolean(value && /^0x[0-9a-fA-F]{64}$/.test(value));
-}
-
-function isHttpUrl(value: string | undefined): value is string {
-  return Boolean(value && /^https?:\/\//.test(value));
-}
-
-function readLivePayment(value: unknown): LivePaymentEvidence | null {
-  if (!isRecord(value)) {
-    return null;
-  }
-
-  const txHash = firstString(value, [
-    'txHash',
-    'tx_hash',
-    'transactionHash',
-    'transaction_hash',
-    'txSignature',
-    'tx_signature',
-    'hash',
-  ]);
-  const receiptTxHash = firstString(value, [
-    'receiptTxHash',
-    'receipt_tx_hash',
-    'receiptHash',
-    'receipt_hash',
-  ]);
-
-  if (!validTxHash(txHash) && !validTxHash(receiptTxHash)) {
-    return null;
-  }
-
-  return {
-    txHash: validTxHash(txHash) ? txHash : undefined,
-    explorerUrl: firstString(value, [
-      'explorerUrl',
-      'explorer_url',
-      'txUrl',
-      'tx_url',
-      'url',
-    ]),
-    receiptTxHash: validTxHash(receiptTxHash) ? receiptTxHash : undefined,
-    receiptExplorerUrl: firstString(value, [
-      'receiptExplorerUrl',
-      'receipt_explorer_url',
-      'receiptUrl',
-      'receipt_url',
-    ]),
-  };
-}
-
-const LIVE_PAYMENT = readLivePayment(Object.values(LIVE_EVIDENCE_FILES)[0]);
 
 interface TracePanelProps {
   record: PaymentRecord | null;
@@ -346,56 +268,6 @@ function Evidence({ record }: { record: PaymentRecord }) {
   );
 }
 
-function LivePayment({
-  evidence,
-  paymentHref,
-  receiptHref,
-}: {
-  evidence: LivePaymentEvidence;
-  paymentHref?: string;
-  receiptHref?: string;
-}) {
-  return (
-    <div className="live-payment">
-      <h3>Live payment</h3>
-      <dl className="live-payment-list">
-        {evidence.txHash && paymentHref ? (
-          <>
-            <dt>Sepolia payment</dt>
-            <dd>
-              <a
-                className="hash"
-                href={paymentHref}
-                target="_blank"
-                rel="noreferrer"
-                title={evidence.txHash}
-              >
-                {shortHash(evidence.txHash, 12, 10)}
-              </a>
-            </dd>
-          </>
-        ) : null}
-        {evidence.receiptTxHash && receiptHref ? (
-          <>
-            <dt>HSK Testnet receipt</dt>
-            <dd>
-              <a
-                className="hash"
-                href={receiptHref}
-                target="_blank"
-                rel="noreferrer"
-                title={evidence.receiptTxHash}
-              >
-                {shortHash(evidence.receiptTxHash, 12, 10)}
-              </a>
-            </dd>
-          </>
-        ) : null}
-      </dl>
-    </div>
-  );
-}
-
 export function TracePanel({
   record,
   activeScenario,
@@ -418,21 +290,6 @@ export function TracePanel({
     tabRefs.current[next]?.focus();
     onSelect(TRACE_SCENARIOS[next].id);
   }
-
-  const livePaymentHref = LIVE_PAYMENT?.txHash
-    ? isHttpUrl(LIVE_PAYMENT.explorerUrl)
-      ? LIVE_PAYMENT.explorerUrl
-      : record
-        ? `${record.chain.explorer_tx_url}${LIVE_PAYMENT.txHash}`
-        : undefined
-    : undefined;
-  const liveReceiptHref = LIVE_PAYMENT?.receiptTxHash
-    ? isHttpUrl(LIVE_PAYMENT.receiptExplorerUrl)
-      ? LIVE_PAYMENT.receiptExplorerUrl
-      : record?.receipt.explorerTxUrl
-        ? `${record.receipt.explorerTxUrl}${LIVE_PAYMENT.receiptTxHash}`
-        : undefined
-    : undefined;
 
   return (
     <>
@@ -516,13 +373,7 @@ export function TracePanel({
         {record ? <Evidence record={record} /> : null}
       </div>
 
-      {LIVE_PAYMENT && (livePaymentHref || liveReceiptHref) ? (
-        <LivePayment
-          evidence={LIVE_PAYMENT}
-          paymentHref={livePaymentHref}
-          receiptHref={liveReceiptHref}
-        />
-      ) : null}
+      <LiveLedger />
     </>
   );
 }

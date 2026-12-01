@@ -708,6 +708,120 @@ button {
   font-size: 13px;
 }
 
+/* Interactive policy sandbox */
+
+.sandbox {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.sandbox-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.sandbox-verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 20px;
+  margin-bottom: 12px;
+}
+
+.sandbox-verdict-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.sandbox-verdict-label {
+  font-weight: 600;
+}
+
+.sandbox-code {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.sandbox-message {
+  max-width: 62ch;
+}
+
+/* Live ledger */
+
+.ledger {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.ledger-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+}
+
+.ledger-head h3 {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.ledger-status {
+  display: flex;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ledger-table {
+  margin-top: 8px;
+}
+
+.ledger-table td {
+  vertical-align: middle;
+}
+
+.ledger-table .ledger-run {
+  white-space: nowrap;
+}
+
+.ledger-amount {
+  white-space: nowrap;
+}
+
+.ledger-verdict-ok {
+  color: var(--ok);
+}
+
+.ledger-verdict-bad {
+  color: var(--bad);
+}
+
+.ledger-tag {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ledger-muted {
+  color: var(--muted);
+}
+
+.ledger-note {
+  max-width: 76ch;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 /* Chain configuration */
 
 .chain-table {
