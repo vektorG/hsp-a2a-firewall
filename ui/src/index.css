@@ -790,7 +790,31 @@ button {
 }
 
 .ledger-table .ledger-run {
+  white-space: normal;
+}
+
+.ledger-run-id {
   white-space: nowrap;
+}
+
+.ledger-row-clickable {
+  cursor: pointer;
+}
+
+.ledger-row-clickable:hover .ledger-run-id,
+.ledger-row-clickable:focus-visible .ledger-run-id {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ledger-trace-open {
+  color: var(--muted);
+}
+
+.ledger-trace-missing {
+  display: block;
+  margin-top: 2px;
+  margin-left: 0;
 }
 
 .ledger-amount {

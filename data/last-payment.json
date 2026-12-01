@@ -1,0 +1,12 @@
+{
+  "flow_id": "flow_1",
+  "payment_request_id": "pr_1",
+  "order_id": "order_1",
+  "payment_id": "pay_pr_1",
+  "state": "SETTLED",
+  "merchant_name": "kolit_vlom",
+  "token": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+  "token_total_raw": "1000",
+  "tx_signature": "0xabababababababababababababababababababababababababababababababab",
+  "updated_at": "2026-11-27T13:21:19.192Z"
+}

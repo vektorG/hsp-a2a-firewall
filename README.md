@@ -28,8 +28,10 @@ We have completed a real, live end-to-end A2A payment on the live HSP QA server 
 
 | Claim | Verification Method / Artifact |
 | :--- | :--- |
-| **Live HSP settlement** | Verified real USDC transfer on Ethereum Sepolia: `0xb1abecfc10be03f229acc5270c7649c43c7d2e24b4aae1d09379a1a0fa522101` |
-| **On-chain receipt on HSK Chain** | `AgentReceiptRegistry` anchored transaction: `0xe8bcf1c8c4bccf605c1acf11126940f6be22123a9414f49f2c80964ca2cf55ed` |
+| **Live HSP settlements** | Full run table above, the UI **Live Ledger**, and raw runs in [`evidence/tx/live-batch-summary.json`](evidence/tx/live-batch-summary.json). |
+| **On-chain receipts on HSK Chain** | Each settled row links the real `AgentReceiptRegistry` transaction on the HSK Testnet explorer; raw receipts are in the same batch summary. |
+| **Two-path finality** | Each run records `finality` and `attribution`; on-chain-fallback runs contain a `reconciled=ONCHAIN_VERIFIED` trace event with `verified_events: [Transfer, AuthorizationUsed]`. |
+| **Captured live traces** | `data/live-evidence.json` stores the real `TraceEvent[]`; click a row with `view trace` in the **Live Ledger** to render it in the Trace table. Earlier runs say `batch summary only — trace not captured`. |
 | **Pre-sign tampered quote block (`POLICY_MISMATCH`)** | Scenario 2 in UI (`02-tampered-quote`) & `tests/quoteValidation.test.ts` |
 | **Daily spend & per-tx policy enforcement** | Scenario 3 (`03-over-limit`) & `tests/policy.test.ts` / `tests/stateMachine.test.ts` |
 | **Crash-safe checkpoint / double-spend guard (`PENDING_PAYMENT_EXISTS`)** | `tests/paymentState.test.ts` & `npm run resume` |
@@ -67,12 +69,16 @@ BuyerAgent -> PolicyFirewall -> QuoteCrossCheck -> EIP-712 Sign
 - **Pre-sign cross-check**: Server EIP-712 payload validated against approved intent (amount, recipient, token, chainId); mismatch triggers `POLICY_MISMATCH`, never signing.
 - **Verbatim EIP-712 signing**: Supports EIP-3009 and Permit2; no hardcoded chain IDs or token addresses.
 - **Resilient orchestration**: 30043 re-quotes on the same order; payment timeout recovery without order recreation.
-- **Gated receipts**: `SETTLED` only after payment finalization AND attribution verification (`attribution_verified=true`), anchored to `AgentReceiptRegistry`.
+- **Gated receipts** — a receipt is anchored only after verified finality:
+  - **Primary**: HSP `payment-finalized` AND `attribution_verified=true`.
+  - **Fallback (documented)**: when the QA gateway returns `10003`/timeout, we verify the ERC-20 `Transfer` + `AuthorizationUsed` events on Sepolia via RPC before anchoring. Such runs are labeled `SETTLED` (on-chain finality) and gateway attribution is marked unavailable.
 
 ## Limitations
 1. **Dual-Chain Testnet Setup**: Settlement occurs on Ethereum Sepolia USDC, while cryptographic payment receipts are anchored to HashKey Chain Testnet (chainId 133).
 2. **HSP QA Gateway IP Restriction**: The live HSP QA gateway requires an allowlisted IP address. For public viewing without IP barriers, the static GitHub Pages UI replays verified recorded traces (`mode=static`).
 3. **PoS Finality Latency**: Ethereum Sepolia Proof-of-Stake finality can occasionally outlast the QA gateway `10003` timeout window; our orchestrator uses robust `payment-safe` polling and on-chain receipt verification to handle this safely.
+4. **Live finality vs. gateway attribution**: Some live settlements finalized on-chain while the QA gateway returned `10003` before attribution confirmation. Those runs are explicitly labeled `SETTLED (on-chain finality)` and their gateway attribution is recorded as unavailable. The fallback checks the Sepolia ERC-20 `Transfer` and `AuthorizationUsed` events via RPC before the HSK receipt is anchored; it does not invent or backfill gateway attribution.
+5. **Trace provenance**: Earlier live runs were retained as batch summaries only. They are labelled `batch summary only — trace not captured` and are never given synthesized retroactive traces.
 
 ## Quickstart
 ```bash

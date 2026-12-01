@@ -234,6 +234,29 @@ interface ChainConfigWire extends GetChainConfigOutput {
   profile_label: string;
   explorer_tx_url: string;
   explorer_address_url: string;
+  source?: 'live' | 'fixture';
+  capturedAt?: string;
+  capturedLabel?: string;
+}
+
+interface LiveChainConfigDocument {
+  capturedAt?: string;
+  label?: string;
+  config?: {
+    token?: GetChainConfigOutput['token'];
+    permit2_spender?: string;
+    payment_protocol?: string;
+  };
+}
+
+function loadLiveChainConfig(): LiveChainConfigDocument | null {
+  try {
+    return JSON.parse(
+      readFileSync(path.join(DATA_DIR, 'live-chain-config.json'), 'utf8'),
+    ) as LiveChainConfigDocument;
+  } catch {
+    return null;
+  }
 }
 
 interface ReceiptConfig {
@@ -279,13 +302,25 @@ async function chainConfig(profileId: MockChainProfileId): Promise<ChainConfigWi
   const profile = MOCK_CHAIN_PROFILES[profileId];
   const mock = new MockHspMcpClient({ scenario: 'happy', profile: profileId });
   const config = await mock.get_chain_config({});
+  const live =
+    profileId === 'sepolia' ? loadLiveChainConfig() : null;
 
   return {
     ...config,
+    ...(live?.config?.token ? { token: live.config.token } : {}),
+    ...(live?.config?.permit2_spender
+      ? { permit2: live.config.permit2_spender as Address }
+      : {}),
+    ...(live?.config?.payment_protocol
+      ? { payment_protocol: live.config.payment_protocol }
+      : {}),
     profile_id: profile.id,
     profile_label: profile.label,
     explorer_tx_url: `${profile.explorerUrl}/tx/`,
     explorer_address_url: `${profile.explorerUrl}/address/`,
+    source: profileId === 'sepolia' ? 'live' : 'fixture',
+    ...(live?.capturedAt ? { capturedAt: live.capturedAt } : {}),
+    ...(live?.label ? { capturedLabel: live.label } : {}),
   };
 }
 
@@ -310,7 +345,7 @@ interface PaymentRecord {
   label: string;
   note: string;
   verdict: 'allowed' | 'blocked';
-  status: 'running' | 'SETTLED' | 'FAILED';
+  status: 'running' | 'SETTLED' | 'FAILED' | 'POLICY_BLOCKED';
   request: PaymentRequest;
   chain: ChainConfigWire;
   receipt: ReceiptConfig;
@@ -326,7 +361,7 @@ interface PaymentRecord {
 const records = new Map<string, PaymentRecord>();
 const streamClients = new Set<ServerResponse>();
 let runSequence = 0;
-let activeProfile: MockChainProfileId = 'hsk-testnet';
+let activeProfile: MockChainProfileId = 'sepolia';
 
 function broadcast(payload: unknown): void {
   const frame = `data: ${JSON.stringify(payload)}\n\n`;

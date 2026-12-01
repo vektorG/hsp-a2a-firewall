@@ -7,6 +7,7 @@ import {
   formatUnits,
   http,
   parseUnits,
+  toEventSelector,
 } from 'viem';
 import { createAccountSigner } from '../src/core/eip712.js';
 import { SpendLedger } from '../src/core/ledger.js';
@@ -54,6 +55,9 @@ const SUMMARY_PATH =
 const CHECKPOINT_DIR =
   process.env.HSP_LIVE_BATCH_CHECKPOINT_DIR?.trim() ||
   path.join(ROOT, 'data', 'live-batch-checkpoints');
+const TRACE_DIR =
+  process.env.HSP_LIVE_TRACE_DIR?.trim() ||
+  path.join(ROOT, 'data', 'live-traces');
 const LEDGER_PATH =
   process.env.HSP_LIVE_BATCH_LEDGER_PATH?.trim() ||
   path.join(ROOT, 'data', 'spend-ledger.json');
@@ -65,6 +69,13 @@ const SEPOLIA_RPC_URL =
   'https://ethereum-sepolia-rpc.publicnode.com';
 
 const VALID_AMOUNTS_USDC = ['0.001', '0.0015', '0.002', '0.0025'] as const;
+/**
+ * Fresh micro-payments used to capture full real traces. They are kept as
+ * distinct scenarios so earlier batch-summary-only runs are never replayed or
+ * given synthetic traces.
+ */
+const TRACE_AMOUNTS_USDC = ['0.0012', '0.0013'] as const;
+const TRACE_NOT_CAPTURED_NOTE = 'batch summary only — trace not captured';
 
 type ScenarioKind = 'valid' | 'over-max' | 'untrusted-merchant';
 
@@ -94,6 +105,17 @@ interface BatchRun {
   sepoliaExplorerUrl?: string;
   hskExplorerUrl?: string;
   timestamp: string;
+  /** Terminal state, kept aligned with `verdict` (POLICY_BLOCKED on blocks). */
+  outcomeState?: 'SETTLED' | 'FAILED' | 'POLICY_BLOCKED';
+  /** Actual policy reason, e.g. EXCEEDS_MAX_TX / UNTRUSTED_MERCHANT. */
+  reason?: string;
+  /** Full trace captured from the live run. Never synthesized retroactively. */
+  trace?: TraceEvent[];
+  traceCaptured?: boolean;
+  traceNote?: string;
+  /** `onchain` means the documented RPC finality fallback was used. */
+  finality?: 'gateway' | 'onchain';
+  attribution?: 'verified' | 'unavailable';
 }
 
 interface DetailedRun extends BatchRun {
@@ -101,7 +123,9 @@ interface DetailedRun extends BatchRun {
   states: string[];
   sessionCounters: Record<string, number>;
   trace: TraceEvent[];
-  outcome: PaymentOutcome;
+  outcome: PaymentOutcome & {
+    state: 'SETTLED' | 'FAILED' | 'POLICY_BLOCKED';
+  };
 }
 
 interface LiveEvidenceDocument {
@@ -153,7 +177,30 @@ function liveReceiptRecorder(): ReceiptRecorder {
   });
 }
 
-async function verifyOnChainPayment(txHash: string): Promise<void> {
+const ERC20_TRANSFER_TOPIC = toEventSelector(
+  'Transfer(address,address,uint256)',
+);
+const EIP3009_AUTHORIZATION_USED_TOPIC = toEventSelector(
+  'AuthorizationUsed(address,bytes32)',
+);
+
+interface OnChainFinality {
+  txHash: string;
+  blockNumber: string;
+  transfer: boolean;
+  authorizationUsed: boolean;
+}
+
+/**
+ * Documented fallback finality: when the QA gateway returns 10003/timeout we
+ * verify the settlement directly on Sepolia. Both the ERC-20 Transfer and the
+ * EIP-3009 AuthorizationUsed event must be present in the successful receipt;
+ * gateway attribution is *not* inferred from this check.
+ */
+async function verifyOnChainPayment(
+  txHash: string,
+  tokenAddress: string,
+): Promise<OnChainFinality> {
   const publicClient = createPublicClient({
     transport: http(SEPOLIA_RPC_URL, { timeout: 20_000 }),
   });
@@ -164,6 +211,31 @@ async function verifyOnChainPayment(txHash: string): Promise<void> {
   if (receipt.status !== 'success') {
     throw new Error(`Sepolia payment transaction reverted: ${txHash}`);
   }
+
+  const tokenLogs = receipt.logs.filter(
+    (log) =>
+      log.address.toLowerCase() === tokenAddress.toLowerCase() &&
+      log.topics.length > 0,
+  );
+  const transfer = tokenLogs.some(
+    (log) => log.topics[0] === ERC20_TRANSFER_TOPIC,
+  );
+  const authorizationUsed = tokenLogs.some(
+    (log) => log.topics[0] === EIP3009_AUTHORIZATION_USED_TOPIC,
+  );
+
+  if (!transfer || !authorizationUsed) {
+    throw new Error(
+      `Sepolia transaction ${txHash} is missing ERC-20 Transfer or AuthorizationUsed logs`,
+    );
+  }
+
+  return {
+    txHash,
+    blockNumber: receipt.blockNumber.toString(),
+    transfer,
+    authorizationUsed,
+  };
 }
 
 function buildScenarios(
@@ -180,10 +252,20 @@ function buildScenarios(
     note: `Valid micro-payment #${index + 1}`,
   }));
 
+  const traceRuns = TRACE_AMOUNTS_USDC.map<Scenario>((amount, index) => ({
+    id: `live-trace-${String(index + 1).padStart(3, '0')}`,
+    kind: 'valid',
+    merchantName: trustedMerchant,
+    amountRaw: parseUnits(amount, tokenDecimals).toString(),
+    amountLabel: `${amount} USDC`,
+    note: `Live trace capture #${index + 1}`,
+  }));
+
   const overMaxRaw = policy.maxTxAmount + 1n;
 
   return [
     ...valid,
+    ...traceRuns,
     {
       id: 'live-block-over-max',
       kind: 'over-max',
@@ -234,6 +316,42 @@ function observeClient(
   };
 }
 
+function blockedReasonForRun(run: BatchRun): string {
+  if (run.id.includes('over-max')) {
+    return 'EXCEEDS_MAX_TX';
+  }
+  if (run.id.includes('untrusted-merchant')) {
+    return 'UNTRUSTED_MERCHANT';
+  }
+  return run.reason ?? 'POLICY_BLOCKED';
+}
+
+/**
+ * Adds explicit provenance flags without ever inventing trace events. Runs from
+ * earlier batches keep `trace: []` and are labelled as summary-only.
+ */
+function normalizeEvidenceRun(run: BatchRun): BatchRun {
+  const trace = Array.isArray(run.trace) ? run.trace : [];
+  const traceCaptured = trace.length > 0;
+  const blocked = run.verdict === 'POLICY_BLOCKED';
+  const note = run.intent?.note ?? '';
+  const onchainFallback =
+    run.finality === 'onchain' || /on-chain verified|onchain/i.test(note);
+
+  return {
+    ...run,
+    ...(traceCaptured
+      ? { trace, traceCaptured: true }
+      : { trace: undefined, traceCaptured: false, traceNote: TRACE_NOT_CAPTURED_NOTE }),
+    ...(blocked
+      ? { outcomeState: 'POLICY_BLOCKED', reason: blockedReasonForRun(run) }
+      : { outcomeState: run.outcomeState ?? 'SETTLED' }),
+    ...(onchainFallback && !blocked
+      ? { finality: 'onchain' as const, attribution: 'unavailable' as const }
+      : {}),
+  };
+}
+
 function readEvidence(): LiveEvidenceDocument {
   try {
     const parsed = JSON.parse(readFileSync(EVIDENCE_PATH, 'utf8')) as unknown;
@@ -242,7 +360,9 @@ function readEvidence(): LiveEvidenceDocument {
       const document = parsed as LiveEvidenceDocument;
       return {
         ...document,
-        runs: Array.isArray(document.runs) ? document.runs : [],
+        runs: Array.isArray(document.runs)
+          ? document.runs.map(normalizeEvidenceRun)
+          : [],
       };
     }
   } catch (error) {
@@ -314,6 +434,36 @@ function writeSummary(summary: {
   runs: DetailedRun[];
 }): void {
   writeJsonFile(SUMMARY_PATH, summary);
+}
+
+function writeTraceDocument(params: {
+  id: string;
+  mode: 'live' | 'mock';
+  generatedAt: string;
+  config: GetChainConfigOutput;
+  payer: string;
+  request: PaymentRequest;
+  outcome: PaymentOutcome;
+  trace: TraceEvent[];
+  explorer: { transaction?: string; receipt?: string };
+  checkpointPath: string;
+}): string {
+  const tracePath = path.join(TRACE_DIR, `${params.id}.json`);
+  writeJsonFile(tracePath, {
+    id: params.id,
+    mode: params.mode,
+    mock: params.mode === 'mock',
+    generatedAt: params.generatedAt,
+    chain: params.config,
+    payer: params.payer,
+    request: params.request,
+    outcome: params.outcome,
+    trace: params.trace,
+    explorer: params.explorer,
+    checkpointPath: params.checkpointPath,
+    tracePath,
+  });
+  return tracePath;
 }
 
 function sepoliaTxUrl(
@@ -534,13 +684,21 @@ async function main(): Promise<void> {
         (outcome.reason === 'POLL_TIMEOUT' ||
           /(?:10003|payment timeout)/i.test(failureMessage));
 
+      let finality: 'gateway' | 'onchain' = 'gateway';
+      let attribution: 'verified' | 'unavailable' = 'verified';
+
       // The QA gateway can return 10003 once Sepolia finality outlasts its own
       // wait window even though the transfer already succeeded on-chain. Prove
       // the payment with the Sepolia receipt, then anchor the HSK receipt.
       if (scenario.kind === 'valid' && timeoutFailure && outcome.txSignature) {
-        if (!mock) {
-          await verifyOnChainPayment(outcome.txSignature);
-        }
+        const onChain = mock
+          ? {
+              txHash: outcome.txSignature,
+              blockNumber: 'mock',
+              transfer: true,
+              authorizationUsed: true,
+            }
+          : await verifyOnChainPayment(outcome.txSignature, token.address);
 
         let amountRaw = scenario.amountRaw;
 
@@ -561,12 +719,19 @@ async function main(): Promise<void> {
           token: token.address as `0x${string}`,
           amount: BigInt(amountRaw),
         });
+        finality = 'onchain';
+        attribution = 'unavailable';
         const reconciledTrace: TraceEvent = {
           timestamp: new Date().toISOString(),
           fromState: 'FAILED',
           toState: 'SETTLED',
           meta: {
             reconciled: 'ONCHAIN_VERIFIED',
+            finality: 'onchain',
+            attribution_verified: null,
+            attribution_unavailable: true,
+            verified_events: ['Transfer', 'AuthorizationUsed'],
+            verified_block: onChain.blockNumber,
             gateway_error: failureMessage || 'gateway timeout',
             tx_signature: outcome.txSignature,
           },
@@ -600,6 +765,12 @@ async function main(): Promise<void> {
         verdict:
           scenario.kind === 'valid' ? 'SETTLED' : 'POLICY_BLOCKED',
         mode,
+        outcomeState: scenario.kind === 'valid' ? 'SETTLED' : 'POLICY_BLOCKED',
+        ...(scenario.kind === 'valid'
+          ? { reason: undefined, finality, attribution }
+          : {
+              reason: outcome.reason ?? expectedBlockReason(scenario.kind),
+            }),
         ...(paymentTxHash ? { paymentTxHash } : {}),
         ...(receiptTxHash ? { receiptTxHash } : {}),
         ...(sepoliaTxUrl(config, paymentTxHash)
@@ -608,6 +779,9 @@ async function main(): Promise<void> {
         ...(receiptTxHash
           ? { hskExplorerUrl: `${HSK_EXPLORER_URL.replace(/\/+$/, '')}/tx/${receiptTxHash}` }
           : {}),
+        ...(trace.length > 0
+          ? { trace, traceCaptured: true }
+          : { traceCaptured: false, traceNote: TRACE_NOT_CAPTURED_NOTE }),
         timestamp,
       };
 
@@ -653,13 +827,43 @@ async function main(): Promise<void> {
       run.verdict =
         scenario.kind === 'valid' ? 'SETTLED' : 'POLICY_BLOCKED';
 
+      // Blocked runs keep a terminal POLICY_BLOCKED state so verdict and state
+      // agree everywhere; the orchestrator's internal FAILED transition remains
+      // untouched.
+      const recordedOutcome: DetailedRun['outcome'] =
+        scenario.kind === 'valid'
+          ? outcome
+          : { ...outcome, state: 'POLICY_BLOCKED' };
+
+      if (trace.length > 0) {
+        mkdirSync(TRACE_DIR, { recursive: true });
+        const tracePath = writeTraceDocument({
+          id: run.id,
+          mode,
+          generatedAt: timestamp,
+          config,
+          payer: payer.address,
+          request,
+          outcome: recordedOutcome,
+          trace,
+          explorer: {
+            transaction: sepoliaTxUrl(config, paymentTxHash),
+            receipt: receiptTxHash
+              ? `${HSK_EXPLORER_URL.replace(/\/+$/, '')}/tx/${receiptTxHash}`
+              : undefined,
+          },
+          checkpointPath,
+        });
+        console.log(`${run.id} -> trace captured (${tracePath})`);
+      }
+
       await persistRun(run, {
         ...run,
-        reason: outcome.reason,
+        reason: scenario.kind === 'valid' ? undefined : run.reason,
         states,
         sessionCounters: counters,
         trace,
-        outcome,
+        outcome: recordedOutcome,
       });
     };
 
@@ -705,17 +909,22 @@ async function main(): Promise<void> {
         return detailed;
       }
 
+      const trace = Array.isArray(run.trace) ? run.trace : [];
+      const blocked = run.verdict === 'POLICY_BLOCKED';
+      const reason = blocked
+        ? run.reason ?? blockedReasonForRun(run)
+        : undefined;
+
       return {
         ...run,
-        ...(run.verdict === 'POLICY_BLOCKED'
-          ? { reason: 'POLICY_BLOCKED' }
-          : {}),
-        states: [],
+        ...(reason ? { reason } : {}),
+        states: trace.map((event) => event.toState),
         sessionCounters: {},
-        trace: [],
+        trace,
         outcome: {
-          state: run.verdict === 'SETTLED' ? 'SETTLED' : 'FAILED',
-          trace: [],
+          state: blocked ? 'POLICY_BLOCKED' : 'SETTLED',
+          ...(reason ? { reason } : {}),
+          trace,
         },
       };
     });

@@ -1,0 +1,12 @@
+{
+  "flow_id": "f63685bf-4145-49d5-90f0-8f5f583afb82",
+  "payment_request_id": "payment-a7f1ced6-9ee4-402d-aa28-de86306248ce",
+  "order_id": "order-87cda9c1-e818-4f7c-9e20-bd7d27733722",
+  "payment_id": "pay_payment-a7f1ced6-9ee4-402d-aa28-de86306248ce",
+  "state": "FAILED",
+  "merchant_name": "kolit_vlom",
+  "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+  "token_total_raw": "1001",
+  "tx_signature": "0x6206313fd9a43b1074a31116eb9d11bf1d9d1b63a0d16b21390f37e203c2fd23",
+  "updated_at": "2026-12-01T11:44:06.347Z"
+}

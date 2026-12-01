@@ -16,7 +16,9 @@ function FixtureMark({ fixture }: { fixture: boolean }) {
 export function ChainConfigPanel({ config, mode }: ChainConfigPanelProps) {
   const chain = config.chain;
   const token = chain.token;
-  const fixture = mode === 'static';
+  const liveCaptured = chain.source === 'live';
+  const fixture =
+    chain.source === 'fixture' || (mode === 'static' && !liveCaptured);
   const tokenHref = chain.explorer_address_url
     ? `${chain.explorer_address_url}${token.address}`
     : undefined;
@@ -29,9 +31,11 @@ export function ChainConfigPanel({ config, mode }: ChainConfigPanelProps) {
     <div className="chain-config">
       <h3>Chain configuration</h3>
       <p className="panel-note">
-        {mode === 'static'
-          ? 'Recorded values. Rows marked fixture are not live.'
-          : 'Values returned by get_chain_config for the selected profile.'}
+        {liveCaptured
+          ? `${chain.capturedLabel ?? 'LIVE — captured from get_chain_config'} · values are not fixtures.`
+          : mode === 'static'
+            ? 'Recorded values. Rows marked fixture are not live.'
+            : 'Values returned by get_chain_config for the selected profile.'}
       </p>
 
       <table className="chain-table">
@@ -111,7 +115,7 @@ export function ChainConfigPanel({ config, mode }: ChainConfigPanelProps) {
                     <span className="mono">{shortHash(chain.permit2, 10, 8)}</span>
                   )}
                   <span className="fixture">
-                    {fixture ? 'live QA spender' : 'permit2 spender'}
+                    {fixture ? 'fixture' : 'live QA spender'}
                   </span>
                 </>
               ) : (

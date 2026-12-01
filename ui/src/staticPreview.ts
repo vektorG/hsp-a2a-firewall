@@ -1,3 +1,4 @@
+import liveChainConfigDocument from '../../data/live-chain-config.json';
 import type {
   ChainConfig,
   PaymentRecord,
@@ -8,6 +9,10 @@ import type {
   ServerConfig,
   TraceEvent,
 } from './types';
+
+const LIVE_CHAIN_CONFIG = liveChainConfigDocument.config;
+const LIVE_CAPTURED_LABEL = liveChainConfigDocument.label;
+const LIVE_CAPTURED_AT = liveChainConfigDocument.capturedAt;
 
 export const GITHUB_URL = 'https://github.com/vektorG/hsp-a2a-firewall';
 export const TEAM_NAME = 'kolit_vlom';
@@ -21,17 +26,17 @@ export const LIVE_PERMIT2_SPENDER =
 
 const PROFILE_SUMMARIES = [
   {
-    id: 'hsk-testnet' as const,
-    label: 'HSK Testnet',
-    chainId: 133,
-    chainName: 'HSK Testnet',
+    id: 'sepolia' as const,
+    label: 'Ethereum Sepolia — live captured',
+    chainId: 11155111,
+    chainName: 'Ethereum Sepolia',
     tokenSymbol: 'USDC',
   },
   {
-    id: 'sepolia' as const,
-    label: 'Ethereum Sepolia — official QA rail',
-    chainId: 11155111,
-    chainName: 'Ethereum Sepolia',
+    id: 'hsk-testnet' as const,
+    label: 'HSK Testnet 133 (fixture)',
+    chainId: 133,
+    chainName: 'HSK Testnet',
     tokenSymbol: 'USDC',
   },
 ];
@@ -51,27 +56,31 @@ const CHAINS: Record<ProfileId, ChainConfig> = {
     payment_protocol: 'EIP-3009',
     gas_fee_advanced: true,
     profile_id: 'hsk-testnet',
-    profile_label: 'HSK Testnet',
+    profile_label: 'HSK Testnet 133 (fixture)',
     explorer_tx_url: 'https://testnet-explorer.hskchain.net/tx/',
     explorer_address_url: 'https://testnet-explorer.hskchain.net/address/',
+    source: 'fixture',
   },
   sepolia: {
-    chain_id: 11155111,
-    chain_name: 'Ethereum Sepolia',
+    chain_id: LIVE_CHAIN_CONFIG.chain_id,
+    chain_name: LIVE_CHAIN_CONFIG.chain_name,
     token: {
-      address: '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238',
-      symbol: 'USDC',
-      name: 'USD Coin',
-      decimals: 6,
+      address: LIVE_CHAIN_CONFIG.token.address,
+      symbol: LIVE_CHAIN_CONFIG.token.symbol,
+      name: LIVE_CHAIN_CONFIG.token.name,
+      decimals: LIVE_CHAIN_CONFIG.token.decimals,
     },
-    permit2: LIVE_PERMIT2_SPENDER,
+    permit2: LIVE_CHAIN_CONFIG.permit2_spender,
     explorer_url: 'https://sepolia.etherscan.io',
-    payment_protocol: 'EIP-3009',
+    payment_protocol: LIVE_CHAIN_CONFIG.payment_protocol,
     gas_fee_advanced: false,
     profile_id: 'sepolia',
-    profile_label: 'Ethereum Sepolia — official QA rail',
+    profile_label: 'Ethereum Sepolia — live captured',
     explorer_tx_url: 'https://sepolia.etherscan.io/tx/',
     explorer_address_url: 'https://sepolia.etherscan.io/address/',
+    source: 'live',
+    capturedAt: LIVE_CAPTURED_AT,
+    capturedLabel: LIVE_CAPTURED_LABEL,
   },
 };
 
@@ -113,7 +122,7 @@ const STATIC_SCENARIOS: ScenarioSummary[] = [
   },
 ];
 
-export function staticConfig(profile: ProfileId = 'hsk-testnet'): ServerConfig {
+export function staticConfig(profile: ProfileId = 'sepolia'): ServerConfig {
   return {
     activeProfile: profile,
     profiles: PROFILE_SUMMARIES,

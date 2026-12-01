@@ -1,0 +1,124 @@
+{
+  "source": "get_chain_config",
+  "mode": "live",
+  "capturedAt": "2026-12-01T11:48:37.970Z",
+  "capturedDate": "2026-12-01",
+  "label": "LIVE — captured from get_chain_config 2026-12-01",
+  "config": {
+    "networks": [
+      {
+        "chain_id": 11155111,
+        "name": "sepolia",
+        "display_name": "Ethereum Sepolia",
+        "is_testnet": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/eth-logo.svg"
+      },
+      {
+        "chain_id": 133,
+        "name": "hashkey-testnet",
+        "display_name": "HashKey Chain Testnet",
+        "is_testnet": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/hsk-logo.svg"
+      },
+      {
+        "chain_id": 97,
+        "name": "bsc-testnet",
+        "display_name": "Binance Smart Chain Testnet",
+        "is_testnet": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/bnb-bnb-logo.svg"
+      },
+      {
+        "chain_id": 84532,
+        "name": "base-sepolia",
+        "display_name": "Base Sepolia",
+        "is_testnet": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/base-logo.jpeg"
+      },
+      {
+        "chain_id": 421614,
+        "name": "arbitrum-sepolia",
+        "display_name": "Arbitrum Sepolia",
+        "is_testnet": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/arbitrum-arb-logo.svg"
+      }
+    ],
+    "tokens": [
+      {
+        "chain_id": 11155111,
+        "address": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "symbol": "USDC",
+        "decimals": 6,
+        "name": "USDC",
+        "version": "2",
+        "payment_protocol": "eip3009",
+        "is_stablecoin": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/usdc-logo.svg",
+        "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+      },
+      {
+        "chain_id": 11155111,
+        "address": "0xff5588b3b38dff1b4b49bfdcbf985e84d8751a0e",
+        "symbol": "USDT",
+        "decimals": 6,
+        "name": "Tether USD",
+        "version": "1",
+        "payment_protocol": "permit2",
+        "is_stablecoin": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/usdt-logo.svg",
+        "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+      },
+      {
+        "chain_id": 11155111,
+        "address": "0x31bdac8e4b897e470b70ebe286f94245baa793c2",
+        "symbol": "HSK",
+        "decimals": 18,
+        "name": "HSK",
+        "version": "1",
+        "payment_protocol": "permit2",
+        "is_stablecoin": false,
+        "icon_url": "https://static-stg.hashkeymerchant.com/hsk-logo.svg",
+        "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+      },
+      {
+        "chain_id": 11155111,
+        "address": "0x56dc763551F106c9EA80CCA0521f7a7Bca79eC9E",
+        "symbol": "USDC1",
+        "decimals": 6,
+        "name": "USDC",
+        "version": "2",
+        "payment_protocol": "eip3009",
+        "is_stablecoin": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/usdc-logo.svg",
+        "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+      },
+      {
+        "chain_id": 11155111,
+        "address": "0x0093b27dA6a4A611f31e5c00A89897E874132E66",
+        "symbol": "USDT1",
+        "decimals": 6,
+        "name": "Tether USD1",
+        "version": "1",
+        "payment_protocol": "permit2",
+        "is_stablecoin": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/usdt-logo.svg",
+        "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+      }
+    ],
+    "chain_id": 11155111,
+    "chain_name": "Ethereum Sepolia",
+    "token": {
+      "chain_id": 11155111,
+      "address": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+      "symbol": "USDC",
+      "decimals": 6,
+      "name": "USDC",
+      "version": "2",
+      "payment_protocol": "eip3009",
+      "is_stablecoin": true,
+      "icon_url": "https://static-stg.hashkeymerchant.com/usdc-logo.svg",
+      "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+    },
+    "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500",
+    "payment_protocol": "eip3009"
+  }
+}

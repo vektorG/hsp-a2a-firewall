@@ -10,7 +10,8 @@ export type PaymentState =
   | 'POLLING'
   | 'SAFE_AWAITING_FINALITY'
   | 'SETTLED'
-  | 'FAILED';
+  | 'FAILED'
+  | 'POLICY_BLOCKED';
 
 export interface TraceEvent {
   timestamp: string;
@@ -48,6 +49,10 @@ export interface ChainConfig {
   profile_label: string;
   explorer_tx_url: string;
   explorer_address_url: string;
+  /** `live` when the values come from a captured get_chain_config response. */
+  source?: 'live' | 'fixture';
+  capturedAt?: string;
+  capturedLabel?: string;
 }
 
 export interface ProfileSummary {
@@ -106,7 +111,7 @@ export interface ServerConfig {
 }
 
 export interface PaymentOutcome {
-  state: 'SETTLED' | 'FAILED';
+  state: 'SETTLED' | 'FAILED' | 'POLICY_BLOCKED';
   reason?: string;
   orderId?: string;
   flowId?: string;
@@ -137,7 +142,7 @@ export interface PaymentRecord {
   label: string;
   note: string;
   verdict: 'allowed' | 'blocked';
-  status: 'running' | 'SETTLED' | 'FAILED';
+  status: 'running' | 'SETTLED' | 'FAILED' | 'POLICY_BLOCKED';
   request: PaymentRequest;
   chain: ChainConfig;
   receipt: ReceiptConfig;

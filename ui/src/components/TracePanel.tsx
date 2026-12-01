@@ -10,7 +10,11 @@ import {
   formatTime,
   shortHash,
 } from '../lib/format';
-import { LiveLedger } from './LiveLedger';
+import {
+  LiveLedger,
+  liveRunToRecord,
+  type LiveRun,
+} from './LiveLedger';
 
 const TRACE_SCENARIOS: Array<{ id: ScenarioId; label: string }> = [
   { id: 'happy', label: 'Authorized payment' },
@@ -277,7 +281,10 @@ export function TracePanel({
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const firstRecordId = useRef(record?.id);
   const [animate, setAnimate] = useState(false);
+  const [liveRun, setLiveRun] = useState<LiveRun | null>(null);
   const selectedScenario = activeScenario ?? TRACE_SCENARIOS[1].id;
+  const liveRecord = liveRun ? liveRunToRecord(liveRun) : null;
+  const displayedRecord = liveRecord ?? record;
 
   useLayoutEffect(() => {
     if (record?.id !== firstRecordId.current) {
@@ -287,6 +294,7 @@ export function TracePanel({
 
   function selectAt(index: number): void {
     const next = (index + TRACE_SCENARIOS.length) % TRACE_SCENARIOS.length;
+    setLiveRun(null);
     tabRefs.current[next]?.focus();
     onSelect(TRACE_SCENARIOS[next].id);
   }
@@ -308,7 +316,10 @@ export function TracePanel({
             tabIndex={selectedScenario === scenario.id ? 0 : -1}
             className="tab"
             disabled={running !== null && running !== scenario.id}
-            onClick={() => onSelect(scenario.id)}
+            onClick={() => {
+              setLiveRun(null);
+              onSelect(scenario.id);
+            }}
             onKeyDown={(event) => {
               if (event.key === 'ArrowRight') {
                 event.preventDefault();
@@ -337,6 +348,13 @@ export function TracePanel({
         </p>
       ) : null}
 
+      {liveRun ? (
+        <p className="run-note">
+          <span className="dot dot-ok" aria-hidden="true" />
+          Live recorded run · {liveRun.id}
+        </p>
+      ) : null}
+
       <div
         id="trace-panel"
         role="tabpanel"
@@ -344,24 +362,26 @@ export function TracePanel({
         className="trace-grid"
       >
         <div className="trace-main">
-          {record ? (
+          {displayedRecord ? (
             <>
               <p
                 className={cn(
                   'verdict',
-                  record.status === 'FAILED'
+                  displayedRecord.status === 'FAILED' ||
+                    displayedRecord.status === 'POLICY_BLOCKED'
                     ? 'verdict-bad'
-                    : record.status === 'SETTLED'
+                    : displayedRecord.status === 'SETTLED'
                       ? 'verdict-ok'
                       : 'verdict-accent',
                 )}
               >
-                {verdictSummary(record)}
+                {verdictSummary(displayedRecord)}
               </p>
-              <TraceTable record={record} animate={animate} />
+              <TraceTable record={displayedRecord} animate={animate} />
               <p className="footnote">
-                Recorded trace. Payment and receipt hashes are fixtures; the
-                registry deployment is a real HSK testnet transaction.
+                {liveRun
+                  ? 'Live recorded trace captured from a real HSP QA run on Sepolia. No fixture events.'
+                  : 'Recorded trace. Payment and receipt hashes are fixtures; the registry deployment is a real HSK testnet transaction.'}
               </p>
             </>
           ) : (
@@ -370,10 +390,10 @@ export function TracePanel({
             </p>
           )}
         </div>
-        {record ? <Evidence record={record} /> : null}
+        {displayedRecord ? <Evidence record={displayedRecord} /> : null}
       </div>
 
-      <LiveLedger />
+      <LiveLedger onSelectRun={setLiveRun} />
     </>
   );
 }

@@ -1,0 +1,297 @@
+{
+  "mode": "mock",
+  "mock": true,
+  "generatedAt": "2026-11-27T13:21:19.193Z",
+  "chain": {
+    "chain_id": 133,
+    "chain_name": "HSK Testnet",
+    "token": {
+      "address": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+      "symbol": "eHSK",
+      "name": "HSK Test Token",
+      "decimals": 6
+    },
+    "tokens": [
+      {
+        "address": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+        "symbol": "eHSK",
+        "name": "HSK Test Token",
+        "decimals": 6
+      }
+    ],
+    "permit2": "0x2222222222222222222222222222222222222222",
+    "explorer_url": "https://explorer.testnet.hsk.xyz",
+    "payment_protocol": "EIP-3009",
+    "gas_fee_advanced": true
+  },
+  "payer": "0x4A568147245297A03d1536A7B0B91F3D3d9b28FF",
+  "request": {
+    "merchantName": "kolit_vlom",
+    "token": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+    "amountRaw": "1000",
+    "payTo": "0xb61e063d4E31b8A75716980161172162e8bc4B14",
+    "metadata": {
+      "mode": "mock",
+      "source": "demo-payment"
+    }
+  },
+  "outcome": {
+    "state": "SETTLED",
+    "orderId": "order_1",
+    "flowId": "flow_1",
+    "paymentRequestId": "pr_1",
+    "paymentId": "pay_pr_1",
+    "txSignature": "0xabababababababababababababababababababababababababababababababab",
+    "amountRaw": "1000",
+    "signature": "0xb417526531d8646991a521805db76519cf0c4894d3ebc41501d58ca6d6f9f8b642c6866e2c761e626e7b549fa04e9a52d2056958036c93782487a633c3cc06af1c",
+    "receiptTxHash": "0x8b1993a2d0e579f70cfaace772ec3b897e2860e60ba7e734fc64673f3e62364c",
+    "trace": [
+      {
+        "timestamp": "2026-11-27T13:21:19.184Z",
+        "fromState": "INIT",
+        "toState": "POLICY_CHECKED",
+        "meta": {
+          "phase": "pre_order",
+          "spentToday": "0",
+          "decision": {
+            "allowed": true,
+            "details": {
+              "amount": "1000",
+              "spentToday": "0",
+              "projectedSpend": "1000",
+              "maxTxAmount": "1000000",
+              "dailyLimit": "5000000"
+            }
+          }
+        }
+      },
+      {
+        "timestamp": "2026-11-27T13:21:19.184Z",
+        "fromState": "POLICY_CHECKED",
+        "toState": "ORDER_CREATED",
+        "orderId": "order_1",
+        "meta": {
+          "flow_id": "flow_1",
+          "payment_request_id": "pr_1",
+          "token_total_raw": "1000",
+          "quote_expires_at": "2026-11-27T13:26:19.184Z"
+        }
+      },
+      {
+        "timestamp": "2026-11-27T13:21:19.185Z",
+        "fromState": "ORDER_CREATED",
+        "toState": "PREPARED",
+        "orderId": "order_1",
+        "meta": {
+          "token_total_raw": "1000",
+          "quote_expires_at": "2026-11-27T13:26:19.185Z",
+          "re_quoted": false
+        }
+      },
+      {
+        "timestamp": "2026-11-27T13:21:19.186Z",
+        "fromState": "PREPARED",
+        "toState": "POLICY_CHECKED",
+        "orderId": "order_1",
+        "meta": {
+          "phase": "post_quote",
+          "quotedTotalRaw": "1000",
+          "decision": {
+            "allowed": true,
+            "details": {
+              "amount": "1000",
+              "spentToday": "0",
+              "projectedSpend": "1000",
+              "maxTxAmount": "1000000",
+              "dailyLimit": "5000000"
+            }
+          }
+        }
+      },
+      {
+        "timestamp": "2026-11-27T13:21:19.191Z",
+        "fromState": "POLICY_CHECKED",
+        "toState": "SIGNED",
+        "orderId": "order_1",
+        "meta": {
+          "signer": "0x4A568147245297A03d1536A7B0B91F3D3d9b28FF",
+          "primaryType": "TransferWithAuthorization"
+        }
+      },
+      {
+        "timestamp": "2026-11-27T13:21:19.192Z",
+        "fromState": "SIGNED",
+        "toState": "FINALIZED",
+        "orderId": "order_1",
+        "meta": {
+          "payment_id": "pay_pr_1",
+          "status": "submitted",
+          "tx_signature": null
+        }
+      },
+      {
+        "timestamp": "2026-11-27T13:21:19.192Z",
+        "fromState": "FINALIZED",
+        "toState": "SUBMITTED",
+        "orderId": "order_1",
+        "meta": {
+          "payment_id": "pay_pr_1",
+          "status": "submitted",
+          "tx_signature": null
+        }
+      },
+      {
+        "timestamp": "2026-11-27T13:21:19.192Z",
+        "fromState": "SUBMITTED",
+        "toState": "POLLING",
+        "orderId": "order_1",
+        "meta": {
+          "pollIntervalMs": 15000,
+          "maxPollAttempts": 60,
+          "maxTimeoutRetries": 3
+        }
+      },
+      {
+        "timestamp": "2026-11-27T13:21:19.192Z",
+        "fromState": "POLLING",
+        "toState": "SETTLED",
+        "orderId": "order_1",
+        "meta": {
+          "attempt": 1,
+          "status": "payment-finalized",
+          "attribution_verified": true,
+          "attribution_merchant_name": "kolit_vlom",
+          "token_total_raw": "1000",
+          "tx_signature": "0xabababababababababababababababababababababababababababababababab"
+        }
+      }
+    ]
+  },
+  "trace": [
+    {
+      "timestamp": "2026-11-27T13:21:19.184Z",
+      "fromState": "INIT",
+      "toState": "POLICY_CHECKED",
+      "meta": {
+        "phase": "pre_order",
+        "spentToday": "0",
+        "decision": {
+          "allowed": true,
+          "details": {
+            "amount": "1000",
+            "spentToday": "0",
+            "projectedSpend": "1000",
+            "maxTxAmount": "1000000",
+            "dailyLimit": "5000000"
+          }
+        }
+      }
+    },
+    {
+      "timestamp": "2026-11-27T13:21:19.184Z",
+      "fromState": "POLICY_CHECKED",
+      "toState": "ORDER_CREATED",
+      "orderId": "order_1",
+      "meta": {
+        "flow_id": "flow_1",
+        "payment_request_id": "pr_1",
+        "token_total_raw": "1000",
+        "quote_expires_at": "2026-11-27T13:26:19.184Z"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T13:21:19.185Z",
+      "fromState": "ORDER_CREATED",
+      "toState": "PREPARED",
+      "orderId": "order_1",
+      "meta": {
+        "token_total_raw": "1000",
+        "quote_expires_at": "2026-11-27T13:26:19.185Z",
+        "re_quoted": false
+      }
+    },
+    {
+      "timestamp": "2026-11-27T13:21:19.186Z",
+      "fromState": "PREPARED",
+      "toState": "POLICY_CHECKED",
+      "orderId": "order_1",
+      "meta": {
+        "phase": "post_quote",
+        "quotedTotalRaw": "1000",
+        "decision": {
+          "allowed": true,
+          "details": {
+            "amount": "1000",
+            "spentToday": "0",
+            "projectedSpend": "1000",
+            "maxTxAmount": "1000000",
+            "dailyLimit": "5000000"
+          }
+        }
+      }
+    },
+    {
+      "timestamp": "2026-11-27T13:21:19.191Z",
+      "fromState": "POLICY_CHECKED",
+      "toState": "SIGNED",
+      "orderId": "order_1",
+      "meta": {
+        "signer": "0x4A568147245297A03d1536A7B0B91F3D3d9b28FF",
+        "primaryType": "TransferWithAuthorization"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T13:21:19.192Z",
+      "fromState": "SIGNED",
+      "toState": "FINALIZED",
+      "orderId": "order_1",
+      "meta": {
+        "payment_id": "pay_pr_1",
+        "status": "submitted",
+        "tx_signature": null
+      }
+    },
+    {
+      "timestamp": "2026-11-27T13:21:19.192Z",
+      "fromState": "FINALIZED",
+      "toState": "SUBMITTED",
+      "orderId": "order_1",
+      "meta": {
+        "payment_id": "pay_pr_1",
+        "status": "submitted",
+        "tx_signature": null
+      }
+    },
+    {
+      "timestamp": "2026-11-27T13:21:19.192Z",
+      "fromState": "SUBMITTED",
+      "toState": "POLLING",
+      "orderId": "order_1",
+      "meta": {
+        "pollIntervalMs": 15000,
+        "maxPollAttempts": 60,
+        "maxTimeoutRetries": 3
+      }
+    },
+    {
+      "timestamp": "2026-11-27T13:21:19.192Z",
+      "fromState": "POLLING",
+      "toState": "SETTLED",
+      "orderId": "order_1",
+      "meta": {
+        "attempt": 1,
+        "status": "payment-finalized",
+        "attribution_verified": true,
+        "attribution_merchant_name": "kolit_vlom",
+        "token_total_raw": "1000",
+        "tx_signature": "0xabababababababababababababababababababababababababababababababab"
+      }
+    }
+  ],
+  "explorer": {
+    "transaction": "https://explorer.testnet.hsk.xyz/tx/0xabababababababababababababababababababababababababababababababab",
+    "receipt": "https://explorer.testnet.hsk.xyz/tx/0x8b1993a2d0e579f70cfaace772ec3b897e2860e60ba7e734fc64673f3e62364c"
+  },
+  "checkpointPath": "/home/gerald/hsp-a2a-firewall/data/last-payment.json",
+  "tracePath": "/home/gerald/hsp-a2a-firewall/data/demo-trace.json"
+}

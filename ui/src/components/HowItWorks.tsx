@@ -17,7 +17,7 @@ const PIPELINE = [
   },
   {
     title: 'Receipt anchor',
-    detail: 'AgentReceiptRegistry on HSK after attribution is verified.',
+    detail: 'AgentReceiptRegistry on HSK after verified finality.',
   },
 ];
 
@@ -46,13 +46,24 @@ export function HowItWorks() {
         <h2>How it works</h2>
 
         <div className="how-grid">
-          <ol className="steps">
-            {PIPELINE.map((step) => (
-              <li key={step.title}>
-                <strong>{step.title}</strong> {step.detail}
-              </li>
-            ))}
-          </ol>
+          <div>
+            <ol className="steps">
+              {PIPELINE.map((step) => (
+                <li key={step.title}>
+                  <strong>{step.title}</strong> {step.detail}
+                </li>
+              ))}
+            </ol>
+            <p className="panel-note">
+              Gated receipts — a receipt is anchored only after verified
+              finality. Primary: HSP payment-finalized AND
+              attribution_verified=true. Fallback (documented): when the QA
+              gateway returns 10003/timeout, we verify the ERC-20 Transfer +
+              AuthorizationUsed events on Sepolia via RPC before anchoring. Such
+              runs are labeled SETTLED (on-chain finality) and gateway
+              attribution is marked unavailable.
+            </p>
+          </div>
 
           <div className="roadmap">
             <h3>Roadmap</h3>

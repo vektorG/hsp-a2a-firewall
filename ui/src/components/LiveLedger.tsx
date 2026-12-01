@@ -6,7 +6,9 @@ import {
   type Address,
   type Hex,
 } from 'viem';
-import { shortHash } from '../lib/format';
+import { cn, shortHash } from '../lib/format';
+import type { PaymentRecord, TraceEvent } from '../types';
+import { staticConfig, STATIC_RECEIPT } from '../staticPreview';
 
 const REGISTRY_ADDRESS =
   '0x5a2e50040dd7242231ee593cf61f5d34e15ef121' as const;
@@ -39,7 +41,11 @@ const EVIDENCE_FILES = import.meta.glob('../../../data/live-evidence.json', {
   import: 'default',
 }) as Record<string, unknown>;
 
-interface LiveRun {
+const TRACE_NOT_CAPTURED = 'batch summary only — trace not captured';
+const ONCHAIN_FINALITY_TOOLTIP =
+  'Gateway returned 10003/timeout before attribution. Finality was verified from the Sepolia ERC-20 Transfer + AuthorizationUsed events via RPC before the HSK receipt was anchored; gateway attribution is unavailable.';
+
+export interface LiveRun {
   id: string;
   merchantName: string;
   token: string;
@@ -50,6 +56,14 @@ interface LiveRun {
   receiptTxHash?: string;
   sepoliaExplorerUrl?: string;
   hskExplorerUrl?: string;
+  timestamp?: string;
+  outcomeState?: 'SETTLED' | 'FAILED' | 'POLICY_BLOCKED';
+  reason?: string;
+  finality?: 'gateway' | 'onchain';
+  attribution?: 'verified' | 'unavailable';
+  trace: TraceEvent[];
+  traceCaptured: boolean;
+  traceNote?: string;
 }
 
 interface ChainReceipt {
@@ -79,6 +93,33 @@ function validHash(value: string | undefined): value is string {
   return Boolean(value && /^0x[0-9a-fA-F]{64}$/.test(value));
 }
 
+function readTrace(value: unknown): TraceEvent[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value.flatMap((entry) => {
+    if (!isRecord(entry)) {
+      return [];
+    }
+    const timestamp = text(entry.timestamp);
+    const fromState = text(entry.fromState);
+    const toState = text(entry.toState);
+    if (!timestamp || !fromState || !toState) {
+      return [];
+    }
+    return [
+      {
+        timestamp,
+        fromState: fromState as TraceEvent['fromState'],
+        toState: toState as TraceEvent['toState'],
+        ...(text(entry.orderId) ? { orderId: text(entry.orderId) } : {}),
+        ...(isRecord(entry.meta) ? { meta: entry.meta } : {}),
+      },
+    ];
+  });
+}
+
 function readRuns(value: unknown): LiveRun[] {
   if (!isRecord(value) || !Array.isArray(value.runs)) {
     return [];
@@ -98,6 +139,10 @@ function readRuns(value: unknown): LiveRun[] {
     const paymentTxHash = text(entry.paymentTxHash);
     const receiptTxHash = text(entry.receiptTxHash);
     const amountRaw = text(entry.intent.amountRaw) ?? '';
+    const trace = readTrace(entry.trace);
+    const outcomeState = text(entry.outcomeState);
+    const finality = text(entry.finality);
+    const attribution = text(entry.attribution);
 
     return [
       {
@@ -117,9 +162,82 @@ function readRuns(value: unknown): LiveRun[] {
         hskExplorerUrl: validHash(receiptTxHash)
           ? text(entry.hskExplorerUrl) ?? `${HSK_TX_URL}${receiptTxHash}`
           : undefined,
+        timestamp: text(entry.timestamp),
+        outcomeState:
+          outcomeState === 'SETTLED' ||
+          outcomeState === 'FAILED' ||
+          outcomeState === 'POLICY_BLOCKED'
+            ? outcomeState
+            : undefined,
+        reason: text(entry.reason),
+        finality:
+          finality === 'gateway' || finality === 'onchain'
+            ? finality
+            : undefined,
+        attribution:
+          attribution === 'verified' || attribution === 'unavailable'
+            ? attribution
+            : undefined,
+        trace,
+        traceCaptured: trace.length > 0 || entry.traceCaptured === true,
+        traceNote: text(entry.traceNote),
       },
     ];
   });
+}
+
+/** Builds a PaymentRecord so a real live trace uses the same Trace table. */
+export function liveRunToRecord(run: LiveRun): PaymentRecord {
+  const settled = run.verdict === 'SETTLED';
+  const state: 'SETTLED' | 'POLICY_BLOCKED' | 'FAILED' = settled
+    ? 'SETTLED'
+    : run.outcomeState === 'POLICY_BLOCKED'
+      ? 'POLICY_BLOCKED'
+      : 'FAILED';
+  const chain = staticConfig('sepolia').chain;
+  const reason =
+    run.reason ??
+    (settled ? undefined : run.outcomeState ?? 'POLICY_BLOCKED');
+
+  return {
+    id: run.id,
+    scenario: 'happy',
+    label: 'Live recorded run',
+    note: 'Captured from a live HSP QA run.',
+    verdict: settled ? 'allowed' : 'blocked',
+    status: state,
+    request: {
+      merchantName: run.merchantName,
+      token: run.token,
+      amountRaw: run.amountRaw,
+      metadata: { mode: 'live', source: 'live-batch' },
+    },
+    chain,
+    receipt: STATIC_RECEIPT,
+    outcome: {
+      state: state === 'SETTLED' ? 'SETTLED' : state,
+      ...(reason ? { reason } : {}),
+      txSignature: run.paymentTxHash ?? null,
+      amountRaw: run.amountRaw,
+      ...(run.receiptTxHash ? { receiptTxHash: run.receiptTxHash } : {}),
+      trace: run.trace,
+    },
+    trace: run.trace,
+    calls: {
+      get_chain_config: 0,
+      create_order: 0,
+      get_order: 0,
+      prepare_payment: 0,
+      finalize_payment: 0,
+      estimate_fee: 0,
+      submit_payment: 0,
+      query_payment: 0,
+    },
+    createdAt: run.timestamp ?? '',
+    finishedAt: run.timestamp,
+    paymentExplorerUrl: run.sepoliaExplorerUrl,
+    receiptExplorerUrl: run.hskExplorerUrl,
+  };
 }
 
 const LIVE_RUNS = readRuns(Object.values(EVIDENCE_FILES)[0]);
@@ -224,7 +342,11 @@ async function readReceiptsFromChain(
   return receipts;
 }
 
-export function LiveLedger() {
+interface LiveLedgerProps {
+  onSelectRun?: (run: LiveRun) => void;
+}
+
+export function LiveLedger({ onSelectRun }: LiveLedgerProps = {}) {
   const knownHashes = useMemo(
     () =>
       LIVE_RUNS.flatMap((run) =>
@@ -336,15 +458,61 @@ export function LiveLedger() {
               run.receiptTxHash &&
                 matched.has(run.receiptTxHash.toLowerCase()),
             );
+            const settledOnChain = settled && run.finality === 'onchain';
+            const selectable = run.trace.length > 0 && onSelectRun !== undefined;
 
             return (
-              <tr key={run.id} className={settled ? undefined : 'is-failure'}>
+              <tr
+                key={run.id}
+                className={cn(
+                  settled ? undefined : 'is-failure',
+                  selectable && 'ledger-row-clickable',
+                )}
+                tabIndex={selectable ? 0 : undefined}
+                role={selectable ? 'button' : undefined}
+                aria-label={
+                  selectable ? `Open captured trace for ${run.id}` : undefined
+                }
+                title={
+                  run.trace.length > 0
+                    ? 'Open the captured live trace'
+                    : TRACE_NOT_CAPTURED
+                }
+                onClick={(event) => {
+                  if (!selectable) {
+                    return;
+                  }
+                  const target = event.target as HTMLElement;
+                  if (target.closest('a, button')) {
+                    return;
+                  }
+                  onSelectRun?.(run);
+                }}
+                onKeyDown={(event) => {
+                  if (!selectable || event.target !== event.currentTarget) {
+                    return;
+                  }
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    onSelectRun?.(run);
+                  }
+                }}
+              >
                 <td
                   data-label="Run"
                   className="mono ledger-run"
                   title={run.id}
                 >
-                  {runLabel(run.id)}
+                  <span className="ledger-run-id">{runLabel(run.id)}</span>
+                  {run.trace.length > 0 ? (
+                    <span className="ledger-tag ledger-trace-open">
+                      view trace
+                    </span>
+                  ) : (
+                    <span className="ledger-tag ledger-trace-missing">
+                      {run.traceNote ?? TRACE_NOT_CAPTURED}
+                    </span>
+                  )}
                 </td>
                 <td data-label="Merchant">{run.merchantName}</td>
                 <td
@@ -358,10 +526,15 @@ export function LiveLedger() {
                     className={
                       settled ? 'ledger-verdict-ok' : 'ledger-verdict-bad'
                     }
+                    title={
+                      settledOnChain ? ONCHAIN_FINALITY_TOOLTIP : undefined
+                    }
                   >
-                    {run.verdict}
+                    {settledOnChain ? 'SETTLED on-chain' : run.verdict}
                   </span>
-                  {onChain ? <span className="ledger-tag">on-chain</span> : null}
+                  {onChain && !settledOnChain ? (
+                    <span className="ledger-tag">on-chain</span>
+                  ) : null}
                 </td>
                 <td data-label="Sepolia payment">
                   {run.paymentTxHash && run.sepoliaExplorerUrl ? (
@@ -402,6 +575,9 @@ export function LiveLedger() {
         {state.kind === 'fallback'
           ? 'The public RPC is unavailable from this browser (CORS or rate limit). Hashes above come from verified HSP QA runs, not a live log read.'
           : 'Receipt hashes are read from AgentReceiptRegistry events; explorer links open the real HSK Testnet and Sepolia transactions.'}
+        {' '}
+        Select a run with a captured trace to read its real recorded events.
+        Rows without one are labelled batch summary only — trace not captured.
       </p>
     </section>
   );
