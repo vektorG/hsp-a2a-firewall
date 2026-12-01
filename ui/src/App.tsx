@@ -382,11 +382,13 @@ export default function App() {
           <div className="wrap hero-grid">
             <div>
               <h1>
-                The agent asked to pay 1.25 USDC. The approved amount was 0.25.
+                We don&apos;t just constrain the agent. We verify the payment
+                server before signing.
               </h1>
               <p className="hero-copy">
-                A2A Payment Firewall checks every payment against your policy
-                and the server&apos;s quote before anything is signed.
+                Pre-sign cross-check of the gateway&apos;s EIP-712 quote against
+                the approved intent — blocks compromised or faulty servers, not
+                just rogue agents.
               </p>
               <div className="hero-links">
                 <a className="button-primary" href="#trace">

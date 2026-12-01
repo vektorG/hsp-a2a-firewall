@@ -21,6 +21,24 @@ const PIPELINE = [
   },
 ];
 
+const THREATS = [
+  {
+    threat: 'Rogue agent overspends',
+    agentSide: 'Yes',
+    firewall: 'Yes (policy gate + daily ledger)',
+  },
+  {
+    threat: 'Compromised server inflates quote or swaps recipient',
+    agentSide: 'No',
+    firewall: 'Yes (pre-sign EIP-712 cross-check)',
+  },
+  {
+    threat: 'Crash mid-payment causes double-spend',
+    agentSide: 'Rarely',
+    firewall: 'Yes (checkpoint guard)',
+  },
+];
+
 export function HowItWorks() {
   return (
     <section id="how-it-works" className="section">
@@ -53,6 +71,32 @@ export function HowItWorks() {
               merchant-scoped policy packs and additional settlement rails.
             </p>
           </div>
+        </div>
+
+        <div className="threat-model">
+          <h3>Threat model</h3>
+          <table className="threat-table">
+            <thead>
+              <tr>
+                <th scope="col">Threat</th>
+                <th scope="col">Typical agent-side guardrails</th>
+                <th scope="col">A2A Payment Firewall</th>
+              </tr>
+            </thead>
+            <tbody>
+              {THREATS.map((row) => (
+                <tr key={row.threat}>
+                  <td data-label="Threat">{row.threat}</td>
+                  <td data-label="Agent-side guardrails" className="threat-muted">
+                    {row.agentSide}
+                  </td>
+                  <td data-label="A2A Payment Firewall" className="threat-covered">
+                    {row.firewall}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </section>

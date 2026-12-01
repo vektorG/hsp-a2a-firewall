@@ -233,7 +233,7 @@ button {
 }
 
 .hero h1 {
-  max-width: 20ch;
+  max-width: 24ch;
   font-size: 44px;
   font-weight: 600;
   line-height: 1.08;
@@ -793,6 +793,55 @@ button {
   color: var(--muted);
 }
 
+/* Threat model */
+
+.threat-model {
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.threat-model h3 {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.threat-table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+}
+
+.threat-table th {
+  padding: 0 12px 10px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.threat-table td {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  font-size: 13px;
+}
+
+.threat-table th:last-child,
+.threat-table td:last-child {
+  padding-right: 0;
+}
+
+.threat-table .threat-muted {
+  color: var(--muted);
+}
+
+.threat-table .threat-covered {
+  color: var(--text);
+}
+
 /* Footer */
 
 .site-footer {
@@ -961,6 +1010,37 @@ button {
 
   .trace-table .time {
     white-space: normal;
+  }
+
+  .threat-table,
+  .threat-table tbody,
+  .threat-table tr,
+  .threat-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .threat-table thead {
+    display: none;
+  }
+
+  .threat-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .threat-table td {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    gap: 12px;
+    padding: 2px 0;
+    border-bottom: 0;
+  }
+
+  .threat-table td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 13px;
   }
 
   .def-row {

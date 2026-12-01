@@ -1,6 +1,6 @@
 # A2A Payment Firewall — HSP Track 2 (team kolit_vlom)
 
-Deterministic spending guardrails for autonomous agent-to-agent payments via HashKey Smart Payment (HSP) MCP.
+Deterministic spending guardrails plus a pre-sign EIP-712 cross-check of the payment server for autonomous agent-to-agent payments via HashKey Smart Payment (HSP) MCP.
 
 Demo video: `https://youtu.be/CaIgriUkDW0`
 
@@ -38,7 +38,24 @@ We have completed a real, live end-to-end A2A payment on the live HSP QA server 
 ---
 
 ## Problem
-AI agents that pay other agents can hallucinate invoices, overspend, or sign tampered quotes. HSP executes payments; it does not decide whether an agent SHOULD pay. We add that decision layer — before any EIP-712 signature.
+AI agents that pay other agents can hallucinate invoices, overspend, or sign tampered quotes. Agent-side guardrails get most of the attention because the agent is an obvious failure point.
+
+But the payment server is in the trust path too. A compromised or faulty gateway can inflate the quote, swap the recipient, or return a different token after the agent has already decided to pay — and an agent-side guardrail will happily sign it, because the agent never sees anything but the server's quote.
+
+HSP executes payments; it does not decide whether an agent SHOULD pay, and it does not prove the server's quote matches the approved intent. We add both checks — before any EIP-712 signature.
+
+## Threat model
+
+| Threat | Typical agent-side guardrails | A2A Payment Firewall |
+| :--- | :--- | :--- |
+| Rogue agent overspends | Yes | Yes (policy gate + daily ledger) |
+| Compromised server inflates quote or swaps recipient | No | Yes (pre-sign EIP-712 cross-check) |
+| Crash mid-payment causes double-spend | Rarely | Yes (checkpoint guard) |
+
+## Why not just an agent-side guardrail
+An agent-side guardrail runs inside the same trust boundary as the agent. It can stop a confused agent from overspending, but it still trusts whatever quote the payment server returns. If that server is compromised, faulty, or simply buggy, the guardrail sees a plausible-looking EIP-712 payload and signs it.
+
+A2A Payment Firewall sits between the agent and the gateway and re-derives what was approved. Before signing, it cross-checks the server's EIP-712 quote — amount, recipient, token and chain id — against the approved intent, and fails closed with `POLICY_MISMATCH` instead of submitting a signature. The daily spend ledger and checkpoint guard cover the failure modes that agent-side code alone cannot observe.
 
 ## Architecture
 BuyerAgent -> PolicyFirewall -> QuoteCrossCheck -> EIP-712 Sign
