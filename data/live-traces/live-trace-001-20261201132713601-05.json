@@ -1,0 +1,1628 @@
+{
+  "id": "live-trace-001-20261201132713601-05",
+  "mode": "live",
+  "mock": false,
+  "generatedAt": "2026-12-01T13:42:18.443Z",
+  "chain": {
+    "networks": [
+      {
+        "chain_id": 11155111,
+        "name": "sepolia",
+        "display_name": "Ethereum Sepolia",
+        "is_testnet": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/eth-logo.svg"
+      },
+      {
+        "chain_id": 133,
+        "name": "hashkey-testnet",
+        "display_name": "HashKey Chain Testnet",
+        "is_testnet": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/hsk-logo.svg"
+      },
+      {
+        "chain_id": 97,
+        "name": "bsc-testnet",
+        "display_name": "Binance Smart Chain Testnet",
+        "is_testnet": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/bnb-bnb-logo.svg"
+      },
+      {
+        "chain_id": 84532,
+        "name": "base-sepolia",
+        "display_name": "Base Sepolia",
+        "is_testnet": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/base-logo.jpeg"
+      },
+      {
+        "chain_id": 421614,
+        "name": "arbitrum-sepolia",
+        "display_name": "Arbitrum Sepolia",
+        "is_testnet": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/arbitrum-arb-logo.svg"
+      }
+    ],
+    "tokens": [
+      {
+        "chain_id": 11155111,
+        "address": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "symbol": "USDC",
+        "decimals": 6,
+        "name": "USDC",
+        "version": "2",
+        "payment_protocol": "eip3009",
+        "is_stablecoin": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/usdc-logo.svg",
+        "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+      },
+      {
+        "chain_id": 11155111,
+        "address": "0xff5588b3b38dff1b4b49bfdcbf985e84d8751a0e",
+        "symbol": "USDT",
+        "decimals": 6,
+        "name": "Tether USD",
+        "version": "1",
+        "payment_protocol": "permit2",
+        "is_stablecoin": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/usdt-logo.svg",
+        "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+      },
+      {
+        "chain_id": 11155111,
+        "address": "0x31bdac8e4b897e470b70ebe286f94245baa793c2",
+        "symbol": "HSK",
+        "decimals": 18,
+        "name": "HSK",
+        "version": "1",
+        "payment_protocol": "permit2",
+        "is_stablecoin": false,
+        "icon_url": "https://static-stg.hashkeymerchant.com/hsk-logo.svg",
+        "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+      },
+      {
+        "chain_id": 11155111,
+        "address": "0x56dc763551F106c9EA80CCA0521f7a7Bca79eC9E",
+        "symbol": "USDC1",
+        "decimals": 6,
+        "name": "USDC",
+        "version": "2",
+        "payment_protocol": "eip3009",
+        "is_stablecoin": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/usdc-logo.svg",
+        "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+      },
+      {
+        "chain_id": 11155111,
+        "address": "0x0093b27dA6a4A611f31e5c00A89897E874132E66",
+        "symbol": "USDT1",
+        "decimals": 6,
+        "name": "Tether USD1",
+        "version": "1",
+        "payment_protocol": "permit2",
+        "is_stablecoin": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/usdt-logo.svg",
+        "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+      }
+    ],
+    "chain_id": 11155111,
+    "chain_name": "Ethereum Sepolia",
+    "token": {
+      "chain_id": 11155111,
+      "address": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+      "symbol": "USDC",
+      "decimals": 6,
+      "name": "USDC",
+      "version": "2",
+      "payment_protocol": "eip3009",
+      "is_stablecoin": true,
+      "icon_url": "https://static-stg.hashkeymerchant.com/usdc-logo.svg",
+      "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+    },
+    "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500",
+    "payment_protocol": "eip3009"
+  },
+  "payer": "0xeB33465E53b824770Ccb428750edfB405776636B",
+  "request": {
+    "merchantName": "kolit_vlom",
+    "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+    "amountRaw": "1200",
+    "payTo": "0xb61e063d4E31b8A75716980161172162e8bc4B14",
+    "metadata": {
+      "mode": "live",
+      "source": "live-batch",
+      "scenario": "live-trace-001",
+      "note": "Live trace capture #1"
+    }
+  },
+  "outcome": {
+    "state": "SETTLED",
+    "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+    "flowId": "39e6b2f1-ebea-4dea-b0d5-257b37bb8015",
+    "paymentRequestId": "payment-c6f955b8-76a7-417d-b24b-d25f2112ebc7",
+    "paymentId": "pay_payment-c6f955b8-76a7-417d-b24b-d25f2112ebc7",
+    "txSignature": "0xaa5325c2ac7cfaae868258a2341a1b087ea7a872f9886094f875219681c5380a",
+    "trace": [
+      {
+        "timestamp": "2026-12-01T13:27:13.605Z",
+        "fromState": "INIT",
+        "toState": "POLICY_CHECKED",
+        "meta": {
+          "phase": "pre_order",
+          "spentToday": "0",
+          "decision": {
+            "allowed": true,
+            "details": {
+              "amount": "1200",
+              "spentToday": "0",
+              "projectedSpend": "1200",
+              "maxTxAmount": "1000000",
+              "dailyLimit": "5000000"
+            }
+          }
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:27:15.065Z",
+        "fromState": "POLICY_CHECKED",
+        "toState": "ORDER_CREATED",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "flow_id": "39e6b2f1-ebea-4dea-b0d5-257b37bb8015",
+          "payment_request_id": "payment-c6f955b8-76a7-417d-b24b-d25f2112ebc7",
+          "token_total_raw": "1200",
+          "quote_expires_at": "2026-12-01T13:42:13Z"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:27:16.655Z",
+        "fromState": "ORDER_CREATED",
+        "toState": "PREPARED",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "token_total_raw": "1201",
+          "quote_expires_at": "2026-12-01T13:32:16Z",
+          "re_quoted": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:27:16.656Z",
+        "fromState": "PREPARED",
+        "toState": "POLICY_CHECKED",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "phase": "post_quote",
+          "quotedTotalRaw": "1201",
+          "decision": {
+            "allowed": true,
+            "details": {
+              "amount": "1201",
+              "spentToday": "0",
+              "projectedSpend": "1201",
+              "maxTxAmount": "1000000",
+              "dailyLimit": "5000000"
+            }
+          }
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:27:16.671Z",
+        "fromState": "POLICY_CHECKED",
+        "toState": "SIGNED",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "signer": "0xeB33465E53b824770Ccb428750edfB405776636B",
+          "primaryType": "TransferWithAuthorization"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:27:17.219Z",
+        "fromState": "SIGNED",
+        "toState": "FINALIZED",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "payment_id": "pay_payment-c6f955b8-76a7-417d-b24b-d25f2112ebc7",
+          "status": "payment-submitted",
+          "tx_signature": null
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:27:18.818Z",
+        "fromState": "FINALIZED",
+        "toState": "SUBMITTED",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "payment_id": "pay_payment-c6f955b8-76a7-417d-b24b-d25f2112ebc7",
+          "status": "payment-submitted",
+          "tx_signature": null
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:27:18.819Z",
+        "fromState": "SUBMITTED",
+        "toState": "POLLING",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "pollIntervalMs": 15000,
+          "maxPollAttempts": 60,
+          "maxTimeoutRetries": 3
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:27:19.251Z",
+        "fromState": "POLLING",
+        "toState": "POLLING",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 1,
+          "status": "payment-submitted"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:27:34.693Z",
+        "fromState": "POLLING",
+        "toState": "POLLING",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 2,
+          "status": "payment-submitted"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:27:51.074Z",
+        "fromState": "POLLING",
+        "toState": "POLLING",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 3,
+          "status": "payment-included"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:28:06.921Z",
+        "fromState": "POLLING",
+        "toState": "POLLING",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 4,
+          "status": "payment-included"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:28:22.372Z",
+        "fromState": "POLLING",
+        "toState": "POLLING",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 5,
+          "status": "payment-included"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:28:37.873Z",
+        "fromState": "POLLING",
+        "toState": "POLLING",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 6,
+          "status": "payment-included"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:28:53.323Z",
+        "fromState": "POLLING",
+        "toState": "POLLING",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 7,
+          "status": "payment-included"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:29:09.248Z",
+        "fromState": "POLLING",
+        "toState": "POLLING",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 8,
+          "status": "payment-included"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:29:24.708Z",
+        "fromState": "POLLING",
+        "toState": "POLLING",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 9,
+          "status": "payment-included"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:29:40.329Z",
+        "fromState": "POLLING",
+        "toState": "POLLING",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 10,
+          "status": "payment-included"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:29:55.810Z",
+        "fromState": "POLLING",
+        "toState": "POLLING",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 11,
+          "status": "payment-included"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:30:11.618Z",
+        "fromState": "POLLING",
+        "toState": "POLLING",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 12,
+          "status": "payment-included"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:30:28.058Z",
+        "fromState": "POLLING",
+        "toState": "POLLING",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 13,
+          "status": "payment-included"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:30:43.550Z",
+        "fromState": "POLLING",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 14,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:31:00.094Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 15,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:31:16.970Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 16,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:31:32.589Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 17,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:31:48.053Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 18,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:32:04.569Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 19,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:32:21.564Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 20,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:32:37.030Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 21,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:32:52.658Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 22,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:33:08.169Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 23,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:33:24.148Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 24,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:33:39.958Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 25,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:33:55.450Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 26,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:34:11.911Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 27,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:34:27.872Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 28,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:34:44.374Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 29,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:34:59.977Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 30,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:35:16.542Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 31,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:35:32.440Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 32,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:35:49.000Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 33,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:36:05.589Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 34,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:36:22.178Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 35,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:36:39.075Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 36,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:36:55.996Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 37,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:37:11.641Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 38,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:37:28.272Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 39,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:37:44.126Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 40,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:37:59.575Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 41,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:38:15.050Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 42,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:38:30.524Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 43,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:38:46.613Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 44,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:39:02.069Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 45,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:39:17.599Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 46,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:39:34.188Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 47,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:39:50.162Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 48,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:40:05.639Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 49,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:40:21.350Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 50,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:40:36.853Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 51,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:40:52.933Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 52,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:41:09.521Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 53,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:41:24.986Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 54,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:41:41.675Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 55,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:41:58.162Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "SAFE_AWAITING_FINALITY",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "attempt": 56,
+          "status": "payment-safe",
+          "settled": false
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:42:13.809Z",
+        "fromState": "SAFE_AWAITING_FINALITY",
+        "toState": "FAILED",
+        "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+        "meta": {
+          "reason": "INTERNAL_ERROR",
+          "error": "HSP MCP tool error: gateway code 10003: payment timeout"
+        }
+      },
+      {
+        "timestamp": "2026-12-01T13:42:18.443Z",
+        "fromState": "FAILED",
+        "toState": "SETTLED",
+        "meta": {
+          "reconciled": "ONCHAIN_VERIFIED",
+          "finality": "onchain",
+          "attribution_verified": null,
+          "attribution_unavailable": true,
+          "verified_events": [
+            "Transfer",
+            "AuthorizationUsed"
+          ],
+          "verified_block": "12250493",
+          "gateway_error": "HSP MCP tool error: gateway code 10003: payment timeout",
+          "tx_signature": "0xaa5325c2ac7cfaae868258a2341a1b087ea7a872f9886094f875219681c5380a"
+        }
+      }
+    ],
+    "receiptTxHash": "0x1fea09f57edfc0a4a9b04e47fd0fa259bb5716e210adb651fb81e5bbfbb0431e",
+    "amountRaw": "1201"
+  },
+  "trace": [
+    {
+      "timestamp": "2026-12-01T13:27:13.605Z",
+      "fromState": "INIT",
+      "toState": "POLICY_CHECKED",
+      "meta": {
+        "phase": "pre_order",
+        "spentToday": "0",
+        "decision": {
+          "allowed": true,
+          "details": {
+            "amount": "1200",
+            "spentToday": "0",
+            "projectedSpend": "1200",
+            "maxTxAmount": "1000000",
+            "dailyLimit": "5000000"
+          }
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:27:15.065Z",
+      "fromState": "POLICY_CHECKED",
+      "toState": "ORDER_CREATED",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "flow_id": "39e6b2f1-ebea-4dea-b0d5-257b37bb8015",
+        "payment_request_id": "payment-c6f955b8-76a7-417d-b24b-d25f2112ebc7",
+        "token_total_raw": "1200",
+        "quote_expires_at": "2026-12-01T13:42:13Z"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:27:16.655Z",
+      "fromState": "ORDER_CREATED",
+      "toState": "PREPARED",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "token_total_raw": "1201",
+        "quote_expires_at": "2026-12-01T13:32:16Z",
+        "re_quoted": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:27:16.656Z",
+      "fromState": "PREPARED",
+      "toState": "POLICY_CHECKED",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "phase": "post_quote",
+        "quotedTotalRaw": "1201",
+        "decision": {
+          "allowed": true,
+          "details": {
+            "amount": "1201",
+            "spentToday": "0",
+            "projectedSpend": "1201",
+            "maxTxAmount": "1000000",
+            "dailyLimit": "5000000"
+          }
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:27:16.671Z",
+      "fromState": "POLICY_CHECKED",
+      "toState": "SIGNED",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "signer": "0xeB33465E53b824770Ccb428750edfB405776636B",
+        "primaryType": "TransferWithAuthorization"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:27:17.219Z",
+      "fromState": "SIGNED",
+      "toState": "FINALIZED",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "payment_id": "pay_payment-c6f955b8-76a7-417d-b24b-d25f2112ebc7",
+        "status": "payment-submitted",
+        "tx_signature": null
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:27:18.818Z",
+      "fromState": "FINALIZED",
+      "toState": "SUBMITTED",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "payment_id": "pay_payment-c6f955b8-76a7-417d-b24b-d25f2112ebc7",
+        "status": "payment-submitted",
+        "tx_signature": null
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:27:18.819Z",
+      "fromState": "SUBMITTED",
+      "toState": "POLLING",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "pollIntervalMs": 15000,
+        "maxPollAttempts": 60,
+        "maxTimeoutRetries": 3
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:27:19.251Z",
+      "fromState": "POLLING",
+      "toState": "POLLING",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 1,
+        "status": "payment-submitted"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:27:34.693Z",
+      "fromState": "POLLING",
+      "toState": "POLLING",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 2,
+        "status": "payment-submitted"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:27:51.074Z",
+      "fromState": "POLLING",
+      "toState": "POLLING",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 3,
+        "status": "payment-included"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:28:06.921Z",
+      "fromState": "POLLING",
+      "toState": "POLLING",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 4,
+        "status": "payment-included"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:28:22.372Z",
+      "fromState": "POLLING",
+      "toState": "POLLING",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 5,
+        "status": "payment-included"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:28:37.873Z",
+      "fromState": "POLLING",
+      "toState": "POLLING",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 6,
+        "status": "payment-included"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:28:53.323Z",
+      "fromState": "POLLING",
+      "toState": "POLLING",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 7,
+        "status": "payment-included"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:29:09.248Z",
+      "fromState": "POLLING",
+      "toState": "POLLING",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 8,
+        "status": "payment-included"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:29:24.708Z",
+      "fromState": "POLLING",
+      "toState": "POLLING",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 9,
+        "status": "payment-included"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:29:40.329Z",
+      "fromState": "POLLING",
+      "toState": "POLLING",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 10,
+        "status": "payment-included"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:29:55.810Z",
+      "fromState": "POLLING",
+      "toState": "POLLING",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 11,
+        "status": "payment-included"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:30:11.618Z",
+      "fromState": "POLLING",
+      "toState": "POLLING",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 12,
+        "status": "payment-included"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:30:28.058Z",
+      "fromState": "POLLING",
+      "toState": "POLLING",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 13,
+        "status": "payment-included"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:30:43.550Z",
+      "fromState": "POLLING",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 14,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:31:00.094Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 15,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:31:16.970Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 16,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:31:32.589Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 17,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:31:48.053Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 18,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:32:04.569Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 19,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:32:21.564Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 20,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:32:37.030Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 21,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:32:52.658Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 22,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:33:08.169Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 23,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:33:24.148Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 24,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:33:39.958Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 25,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:33:55.450Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 26,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:34:11.911Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 27,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:34:27.872Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 28,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:34:44.374Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 29,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:34:59.977Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 30,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:35:16.542Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 31,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:35:32.440Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 32,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:35:49.000Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 33,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:36:05.589Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 34,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:36:22.178Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 35,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:36:39.075Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 36,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:36:55.996Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 37,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:37:11.641Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 38,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:37:28.272Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 39,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:37:44.126Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 40,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:37:59.575Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 41,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:38:15.050Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 42,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:38:30.524Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 43,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:38:46.613Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 44,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:39:02.069Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 45,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:39:17.599Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 46,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:39:34.188Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 47,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:39:50.162Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 48,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:40:05.639Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 49,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:40:21.350Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 50,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:40:36.853Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 51,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:40:52.933Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 52,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:41:09.521Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 53,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:41:24.986Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 54,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:41:41.675Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 55,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:41:58.162Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "SAFE_AWAITING_FINALITY",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "attempt": 56,
+        "status": "payment-safe",
+        "settled": false
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:42:13.809Z",
+      "fromState": "SAFE_AWAITING_FINALITY",
+      "toState": "FAILED",
+      "orderId": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
+      "meta": {
+        "reason": "INTERNAL_ERROR",
+        "error": "HSP MCP tool error: gateway code 10003: payment timeout"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T13:42:18.443Z",
+      "fromState": "FAILED",
+      "toState": "SETTLED",
+      "meta": {
+        "reconciled": "ONCHAIN_VERIFIED",
+        "finality": "onchain",
+        "attribution_verified": null,
+        "attribution_unavailable": true,
+        "verified_events": [
+          "Transfer",
+          "AuthorizationUsed"
+        ],
+        "verified_block": "12250493",
+        "gateway_error": "HSP MCP tool error: gateway code 10003: payment timeout",
+        "tx_signature": "0xaa5325c2ac7cfaae868258a2341a1b087ea7a872f9886094f875219681c5380a"
+      }
+    }
+  ],
+  "explorer": {
+    "transaction": "https://sepolia.etherscan.io/tx/0xaa5325c2ac7cfaae868258a2341a1b087ea7a872f9886094f875219681c5380a",
+    "receipt": "https://testnet-explorer.hskchain.net/tx/0x1fea09f57edfc0a4a9b04e47fd0fa259bb5716e210adb651fb81e5bbfbb0431e"
+  },
+  "checkpointPath": "/home/gerald/hsp-a2a-firewall/data/live-batch-checkpoints/live-trace-001-20261201132713601.json",
+  "tracePath": "/home/gerald/hsp-a2a-firewall/data/live-traces/live-trace-001-20261201132713601-05.json"
+}

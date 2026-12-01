@@ -3,10 +3,10 @@
   "payment_request_id": "payment-c6f955b8-76a7-417d-b24b-d25f2112ebc7",
   "order_id": "order-f1457e6a-9df2-49b9-950e-0afb863cd61a",
   "payment_id": "pay_payment-c6f955b8-76a7-417d-b24b-d25f2112ebc7",
-  "state": "POLLING",
+  "state": "FAILED",
   "merchant_name": "kolit_vlom",
   "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
   "token_total_raw": "1201",
   "tx_signature": "0xaa5325c2ac7cfaae868258a2341a1b087ea7a872f9886094f875219681c5380a",
-  "updated_at": "2026-12-01T13:30:11.618Z"
+  "updated_at": "2026-12-01T13:42:13.809Z"
 }

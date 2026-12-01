@@ -8,15 +8,19 @@ Demo video: `https://youtu.be/CaIgriUkDW0`
 
 ## Verified Live On-Chain Evidence
 
-We have completed a real, live end-to-end A2A payment on the live HSP QA server (`mcp-qa.hashkeymerchant.com`) and recorded the immutable receipt on HashKey Chain Testnet:
+All seven settled runs and both policy-blocked runs are listed below. Six batch settlements plus both blocks are in [`evidence/tx/live-batch-summary.json`](evidence/tx/live-batch-summary.json); the original live run is preserved in `data/live-evidence.json`. Settled rows follow the two-path finality model described above. The two newest runs include full captured traces in the UI **Live Ledger**; earlier runs are explicitly labelled `batch summary only — trace not captured`.
 
-- **Live HSP Payment (Ethereum Sepolia, USDC, EIP-3009):**
-  - Tx Hash: `0xb1abecfc10be03f229acc5270c7649c43c7d2e24b4aae1d09379a1a0fa522101`
-  - Explorer: [Etherscan Sepolia Transaction](https://sepolia.etherscan.io/tx/0xb1abecfc10be03f229acc5270c7649c43c7d2e24b4aae1d09379a1a0fa522101)
-
-- **Live On-Chain Receipt (`AgentReceiptRegistry`, HashKey Chain Testnet, chainId 133):**
-  - Tx Hash: `0xe8bcf1c8c4bccf605c1acf11126940f6be22123a9414f49f2c80964ca2cf55ed`
-  - Explorer: [HashKey Chain Testnet Explorer TX](https://testnet-explorer.hskchain.net/tx/0xe8bcf1c8c4bccf605c1acf11126940f6be22123a9414f49f2c80964ca2cf55ed)
+| Run id | Amount | Verdict | Sepolia tx | HSK receipt tx |
+| :--- | :--- | :--- | :--- | :--- |
+| `live-legacy-001` | original live run | SETTLED (original live run) | [0xb1abecfc10be03f229acc5270c7649c43c7d2e24b4aae1d09379a1a0fa522101](https://sepolia.etherscan.io/tx/0xb1abecfc10be03f229acc5270c7649c43c7d2e24b4aae1d09379a1a0fa522101) | [0xe8bcf1c8c4bccf605c1acf11126940f6be22123a9414f49f2c80964ca2cf55ed](https://testnet-explorer.hskchain.net/tx/0xe8bcf1c8c4bccf605c1acf11126940f6be22123a9414f49f2c80964ca2cf55ed) |
+| `live-valid-001-20261201112903109-01` | 0.001001 USDC | SETTLED (on-chain finality) | [0x6206313fd9a43b1074a31116eb9d11bf1d9d1b63a0d16b21390f37e203c2fd23](https://sepolia.etherscan.io/tx/0x6206313fd9a43b1074a31116eb9d11bf1d9d1b63a0d16b21390f37e203c2fd23) | [0x3a88a0273cd5539522dbce72673b2033ff142a9c46aaf32a64f33d2398c91c77](https://testnet-explorer.hskchain.net/tx/0x3a88a0273cd5539522dbce72673b2033ff142a9c46aaf32a64f33d2398c91c77) |
+| `live-valid-002-20261201112903109-02` | 0.001501 USDC | SETTLED (on-chain finality) | [0x28b8ca98809692039b3cdf7db41e736920a6fd9678ebf3eb8bb8472a92da2e84](https://sepolia.etherscan.io/tx/0x28b8ca98809692039b3cdf7db41e736920a6fd9678ebf3eb8bb8472a92da2e84) | [0xf32915a37f1015350b98270293aef0b5194a86834ebd98eda67e7ddb8cbf21fa](https://testnet-explorer.hskchain.net/tx/0xf32915a37f1015350b98270293aef0b5194a86834ebd98eda67e7ddb8cbf21fa) |
+| `live-valid-003-20261201112903109-03` | 0.002001 USDC | SETTLED (on-chain finality) | [0x7283f9a08aca1ccd186ec70dc37ee133dccc8a49c975693a617bbbfaa4143177](https://sepolia.etherscan.io/tx/0x7283f9a08aca1ccd186ec70dc37ee133dccc8a49c975693a617bbbfaa4143177) | [0xc39d1acd0bc15e290d2c7713f378868f1d157ab6b2ccc588f38e7e1acde00b1c](https://testnet-explorer.hskchain.net/tx/0xc39d1acd0bc15e290d2c7713f378868f1d157ab6b2ccc588f38e7e1acde00b1c) |
+| `live-valid-004-20261201112903109-04` | 0.002501 USDC | SETTLED (on-chain finality) | [0x4d317e81d242cceccbccf1c813cdbe14f3bcc54bd2e9fa4a2848b2359e8f5ab3](https://sepolia.etherscan.io/tx/0x4d317e81d242cceccbccf1c813cdbe14f3bcc54bd2e9fa4a2848b2359e8f5ab3) | [0x40dcd18e3f4d638f27c2937283179ce018eb82e62ad91b62b70e5ff9b09cf958](https://testnet-explorer.hskchain.net/tx/0x40dcd18e3f4d638f27c2937283179ce018eb82e62ad91b62b70e5ff9b09cf958) |
+| `live-trace-001-20261201132713601-05` | 0.0012 USDC | SETTLED (on-chain finality) | [0xaa5325c2ac7cfaae868258a2341a1b087ea7a872f9886094f875219681c5380a](https://sepolia.etherscan.io/tx/0xaa5325c2ac7cfaae868258a2341a1b087ea7a872f9886094f875219681c5380a) | [0x1fea09f57edfc0a4a9b04e47fd0fa259bb5716e210adb651fb81e5bbfbb0431e](https://testnet-explorer.hskchain.net/tx/0x1fea09f57edfc0a4a9b04e47fd0fa259bb5716e210adb651fb81e5bbfbb0431e) |
+| `live-trace-002-20261201132713601-06` | 0.0013 USDC | SETTLED (on-chain finality) | [0xa4ff5d9c27bbfe462891f67801eed17ec6ef86a698a2283237a36de33e985a53](https://sepolia.etherscan.io/tx/0xa4ff5d9c27bbfe462891f67801eed17ec6ef86a698a2283237a36de33e985a53) | [0x260d0386cfe3f87102775e1fab4c3889f904806460ed0a0784db2601c30d991a](https://testnet-explorer.hskchain.net/tx/0x260d0386cfe3f87102775e1fab4c3889f904806460ed0a0784db2601c30d991a) |
+| `live-block-over-max-20261201112903109-05` | 1.000001 USDC | POLICY_BLOCKED (EXCEEDS_MAX_TX) | — | — |
+| `live-block-untrusted-merchant-20261201112903109-06` | 0.001 USDC | POLICY_BLOCKED (UNTRUSTED_MERCHANT) | — | — |
 
 - **Deployed Contract (`AgentReceiptRegistry`, HashKey Chain Testnet):**
   - Address: `0x5a2e50040dd7242231ee593cf61f5d34e15ef121`
