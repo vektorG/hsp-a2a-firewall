@@ -240,17 +240,59 @@ function Evidence({ record }: { record: PaymentRecord }) {
   const registryHref = record.receipt.explorerUrl
     ? `${record.receipt.explorerUrl}/address/${registry}`
     : undefined;
+  const paymentTx = record.outcome?.txSignature ?? undefined;
+  const receiptTx = record.outcome?.receiptTxHash;
 
   return (
     <aside className="evidence" aria-label="Run evidence">
       <h3>Evidence</h3>
       <dl className="evidence-list">
-        <dt>Order</dt>
+        <dt>Order ID</dt>
         <dd className="mono">{record.outcome?.orderId ?? 'Not created'}</dd>
         <dt>Flow</dt>
         <dd className="mono">{record.outcome?.flowId ?? 'Not created'}</dd>
         <dt>Payment</dt>
         <dd className="mono">{record.outcome?.paymentId ?? 'Not created'}</dd>
+        <dt>Payment Tx</dt>
+        <dd className="mono">
+          {paymentTx ? (
+            record.paymentExplorerUrl ? (
+              <a
+                className="hash"
+                href={record.paymentExplorerUrl}
+                target="_blank"
+                rel="noreferrer"
+                title={paymentTx}
+              >
+                {shortHash(paymentTx, 10, 8)}
+              </a>
+            ) : (
+              shortHash(paymentTx, 10, 8)
+            )
+          ) : (
+            'Not created'
+          )}
+        </dd>
+        <dt>Receipt Tx</dt>
+        <dd className="mono">
+          {receiptTx ? (
+            record.receiptExplorerUrl ? (
+              <a
+                className="hash"
+                href={record.receiptExplorerUrl}
+                target="_blank"
+                rel="noreferrer"
+                title={receiptTx}
+              >
+                {shortHash(receiptTx, 10, 8)}
+              </a>
+            ) : (
+              shortHash(receiptTx, 10, 8)
+            )
+          ) : (
+            'Not created'
+          )}
+        </dd>
         <dt>Signature</dt>
         <dd className="mono">
           {record.outcome?.signature

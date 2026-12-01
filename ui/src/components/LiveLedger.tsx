@@ -199,6 +199,22 @@ export function liveRunToRecord(run: LiveRun): PaymentRecord {
     run.reason ??
     (settled ? undefined : run.outcomeState ?? 'POLICY_BLOCKED');
 
+  const metaText = (key: string): string | undefined => {
+    for (const event of run.trace) {
+      const value = isRecord(event.meta) ? event.meta[key] : undefined;
+      const label = text(value);
+      if (label) {
+        return label;
+      }
+    }
+    return undefined;
+  };
+
+  const orderId = run.trace.find((event) => event.orderId)?.orderId;
+  const flowId = metaText('flow_id');
+  const paymentRequestId = metaText('payment_request_id');
+  const paymentId = metaText('payment_id');
+
   return {
     id: run.id,
     scenario: 'happy',
@@ -217,6 +233,10 @@ export function liveRunToRecord(run: LiveRun): PaymentRecord {
     outcome: {
       state: state === 'SETTLED' ? 'SETTLED' : state,
       ...(reason ? { reason } : {}),
+      ...(orderId ? { orderId } : {}),
+      ...(flowId ? { flowId } : {}),
+      ...(paymentRequestId ? { paymentRequestId } : {}),
+      ...(paymentId ? { paymentId } : {}),
       txSignature: run.paymentTxHash ?? null,
       amountRaw: run.amountRaw,
       ...(run.receiptTxHash ? { receiptTxHash: run.receiptTxHash } : {}),
@@ -356,6 +376,16 @@ export function LiveLedger({ onSelectRun }: LiveLedgerProps = {}) {
   );
   const [state, setState] = useState<LedgerState>({ kind: 'loading' });
 
+  function openTrace(run: LiveRun): void {
+    if (!onSelectRun) {
+      return;
+    }
+    onSelectRun(run);
+    document
+      .getElementById('trace')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   useEffect(() => {
     let cancelled = false;
     setState({ kind: 'loading' });
@@ -486,7 +516,7 @@ export function LiveLedger({ onSelectRun }: LiveLedgerProps = {}) {
                   if (target.closest('a, button')) {
                     return;
                   }
-                  onSelectRun?.(run);
+                  openTrace(run);
                 }}
                 onKeyDown={(event) => {
                   if (!selectable || event.target !== event.currentTarget) {
@@ -494,7 +524,7 @@ export function LiveLedger({ onSelectRun }: LiveLedgerProps = {}) {
                   }
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
-                    onSelectRun?.(run);
+                    openTrace(run);
                   }
                 }}
               >
