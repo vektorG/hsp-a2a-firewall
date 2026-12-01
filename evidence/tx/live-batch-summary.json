@@ -1,0 +1,290 @@
+{
+  "generatedAt": "2026-12-01T11:48:37.970Z",
+  "mode": "live",
+  "config": {
+    "networks": [
+      {
+        "chain_id": 11155111,
+        "name": "sepolia",
+        "display_name": "Ethereum Sepolia",
+        "is_testnet": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/eth-logo.svg"
+      },
+      {
+        "chain_id": 133,
+        "name": "hashkey-testnet",
+        "display_name": "HashKey Chain Testnet",
+        "is_testnet": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/hsk-logo.svg"
+      },
+      {
+        "chain_id": 97,
+        "name": "bsc-testnet",
+        "display_name": "Binance Smart Chain Testnet",
+        "is_testnet": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/bnb-bnb-logo.svg"
+      },
+      {
+        "chain_id": 84532,
+        "name": "base-sepolia",
+        "display_name": "Base Sepolia",
+        "is_testnet": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/base-logo.jpeg"
+      },
+      {
+        "chain_id": 421614,
+        "name": "arbitrum-sepolia",
+        "display_name": "Arbitrum Sepolia",
+        "is_testnet": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/arbitrum-arb-logo.svg"
+      }
+    ],
+    "tokens": [
+      {
+        "chain_id": 11155111,
+        "address": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "symbol": "USDC",
+        "decimals": 6,
+        "name": "USDC",
+        "version": "2",
+        "payment_protocol": "eip3009",
+        "is_stablecoin": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/usdc-logo.svg",
+        "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+      },
+      {
+        "chain_id": 11155111,
+        "address": "0xff5588b3b38dff1b4b49bfdcbf985e84d8751a0e",
+        "symbol": "USDT",
+        "decimals": 6,
+        "name": "Tether USD",
+        "version": "1",
+        "payment_protocol": "permit2",
+        "is_stablecoin": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/usdt-logo.svg",
+        "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+      },
+      {
+        "chain_id": 11155111,
+        "address": "0x31bdac8e4b897e470b70ebe286f94245baa793c2",
+        "symbol": "HSK",
+        "decimals": 18,
+        "name": "HSK",
+        "version": "1",
+        "payment_protocol": "permit2",
+        "is_stablecoin": false,
+        "icon_url": "https://static-stg.hashkeymerchant.com/hsk-logo.svg",
+        "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+      },
+      {
+        "chain_id": 11155111,
+        "address": "0x56dc763551F106c9EA80CCA0521f7a7Bca79eC9E",
+        "symbol": "USDC1",
+        "decimals": 6,
+        "name": "USDC",
+        "version": "2",
+        "payment_protocol": "eip3009",
+        "is_stablecoin": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/usdc-logo.svg",
+        "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+      },
+      {
+        "chain_id": 11155111,
+        "address": "0x0093b27dA6a4A611f31e5c00A89897E874132E66",
+        "symbol": "USDT1",
+        "decimals": 6,
+        "name": "Tether USD1",
+        "version": "1",
+        "payment_protocol": "permit2",
+        "is_stablecoin": true,
+        "icon_url": "https://static-stg.hashkeymerchant.com/usdt-logo.svg",
+        "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+      }
+    ],
+    "chain_id": 11155111,
+    "chain_name": "Ethereum Sepolia",
+    "token": {
+      "chain_id": 11155111,
+      "address": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+      "symbol": "USDC",
+      "decimals": 6,
+      "name": "USDC",
+      "version": "2",
+      "payment_protocol": "eip3009",
+      "is_stablecoin": true,
+      "icon_url": "https://static-stg.hashkeymerchant.com/usdc-logo.svg",
+      "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500"
+    },
+    "permit2_spender": "0x85Afd346143690AFbEc392524A8bae1e9ea8f500",
+    "payment_protocol": "eip3009"
+  },
+  "token": {
+    "address": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+    "symbol": "USDC",
+    "decimals": 6
+  },
+  "payer": "0xeB33465E53b824770Ccb428750edfB405776636B",
+  "policy": {
+    "maxTxAmount": "1000000",
+    "dailyLimit": "5000000",
+    "allowedMerchants": [
+      "kolit_vlom"
+    ],
+    "allowedTokens": [
+      "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+      "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
+    ]
+  },
+  "totals": {
+    "runs": 6,
+    "settled": 4,
+    "policyBlocked": 2,
+    "failed": 0
+  },
+  "runs": [
+    {
+      "id": "live-block-over-max-20261201112903109-05",
+      "intent": {
+        "merchantName": "kolit_vlom",
+        "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "amountRaw": "1000001",
+        "amountLabel": "1.000001 USDC",
+        "payTo": "0xb61e063d4E31b8A75716980161172162e8bc4B14",
+        "note": "Amount is one base unit above maxTxAmount"
+      },
+      "verdict": "POLICY_BLOCKED",
+      "mode": "live",
+      "timestamp": "2026-12-01T11:29:03.120Z",
+      "reason": "POLICY_BLOCKED",
+      "states": [],
+      "sessionCounters": {},
+      "trace": [],
+      "outcome": {
+        "state": "FAILED",
+        "trace": []
+      }
+    },
+    {
+      "id": "live-block-untrusted-merchant-20261201112903109-06",
+      "intent": {
+        "merchantName": "untrusted_merchant",
+        "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "amountRaw": "1000",
+        "amountLabel": "0.001 USDC",
+        "payTo": "0xb61e063d4E31b8A75716980161172162e8bc4B14",
+        "note": "Merchant is not present in allowedMerchants"
+      },
+      "verdict": "POLICY_BLOCKED",
+      "mode": "live",
+      "timestamp": "2026-12-01T11:29:03.120Z",
+      "reason": "POLICY_BLOCKED",
+      "states": [],
+      "sessionCounters": {},
+      "trace": [],
+      "outcome": {
+        "state": "FAILED",
+        "trace": []
+      }
+    },
+    {
+      "id": "live-valid-001-20261201112903109-01",
+      "intent": {
+        "merchantName": "kolit_vlom",
+        "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "amountRaw": "1001",
+        "amountLabel": "0.001001 USDC",
+        "payTo": "0xb61e063d4E31b8A75716980161172162e8bc4B14",
+        "note": "Valid micro-payment #1 (on-chain verified after live gateway 10003 timeout)"
+      },
+      "verdict": "SETTLED",
+      "mode": "live",
+      "paymentTxHash": "0x6206313fd9a43b1074a31116eb9d11bf1d9d1b63a0d16b21390f37e203c2fd23",
+      "receiptTxHash": "0x3a88a0273cd5539522dbce72673b2033ff142a9c46aaf32a64f33d2398c91c77",
+      "sepoliaExplorerUrl": "https://sepolia.etherscan.io/tx/0x6206313fd9a43b1074a31116eb9d11bf1d9d1b63a0d16b21390f37e203c2fd23",
+      "hskExplorerUrl": "https://testnet-explorer.hskchain.net/tx/0x3a88a0273cd5539522dbce72673b2033ff142a9c46aaf32a64f33d2398c91c77",
+      "timestamp": "2026-12-01T11:47:39.238Z",
+      "states": [],
+      "sessionCounters": {},
+      "trace": [],
+      "outcome": {
+        "state": "SETTLED",
+        "trace": []
+      }
+    },
+    {
+      "id": "live-valid-002-20261201112903109-02",
+      "intent": {
+        "merchantName": "kolit_vlom",
+        "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "amountRaw": "1501",
+        "amountLabel": "0.001501 USDC",
+        "payTo": "0xb61e063d4E31b8A75716980161172162e8bc4B14",
+        "note": "Valid micro-payment #2 (on-chain verified after live gateway 10003 timeout)"
+      },
+      "verdict": "SETTLED",
+      "mode": "live",
+      "paymentTxHash": "0x28b8ca98809692039b3cdf7db41e736920a6fd9678ebf3eb8bb8472a92da2e84",
+      "receiptTxHash": "0xf32915a37f1015350b98270293aef0b5194a86834ebd98eda67e7ddb8cbf21fa",
+      "sepoliaExplorerUrl": "https://sepolia.etherscan.io/tx/0x28b8ca98809692039b3cdf7db41e736920a6fd9678ebf3eb8bb8472a92da2e84",
+      "hskExplorerUrl": "https://testnet-explorer.hskchain.net/tx/0xf32915a37f1015350b98270293aef0b5194a86834ebd98eda67e7ddb8cbf21fa",
+      "timestamp": "2026-12-01T11:47:43.007Z",
+      "states": [],
+      "sessionCounters": {},
+      "trace": [],
+      "outcome": {
+        "state": "SETTLED",
+        "trace": []
+      }
+    },
+    {
+      "id": "live-valid-003-20261201112903109-03",
+      "intent": {
+        "merchantName": "kolit_vlom",
+        "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "amountRaw": "2001",
+        "amountLabel": "0.002001 USDC",
+        "payTo": "0xb61e063d4E31b8A75716980161172162e8bc4B14",
+        "note": "Valid micro-payment #3 (on-chain verified after live gateway 10003 timeout)"
+      },
+      "verdict": "SETTLED",
+      "mode": "live",
+      "paymentTxHash": "0x7283f9a08aca1ccd186ec70dc37ee133dccc8a49c975693a617bbbfaa4143177",
+      "receiptTxHash": "0xc39d1acd0bc15e290d2c7713f378868f1d157ab6b2ccc588f38e7e1acde00b1c",
+      "sepoliaExplorerUrl": "https://sepolia.etherscan.io/tx/0x7283f9a08aca1ccd186ec70dc37ee133dccc8a49c975693a617bbbfaa4143177",
+      "hskExplorerUrl": "https://testnet-explorer.hskchain.net/tx/0xc39d1acd0bc15e290d2c7713f378868f1d157ab6b2ccc588f38e7e1acde00b1c",
+      "timestamp": "2026-12-01T11:47:47.566Z",
+      "states": [],
+      "sessionCounters": {},
+      "trace": [],
+      "outcome": {
+        "state": "SETTLED",
+        "trace": []
+      }
+    },
+    {
+      "id": "live-valid-004-20261201112903109-04",
+      "intent": {
+        "merchantName": "kolit_vlom",
+        "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "amountRaw": "2501",
+        "amountLabel": "0.002501 USDC",
+        "payTo": "0xb61e063d4E31b8A75716980161172162e8bc4B14",
+        "note": "Valid micro-payment #4 (on-chain verified after live gateway 10003 timeout)"
+      },
+      "verdict": "SETTLED",
+      "mode": "live",
+      "paymentTxHash": "0x4d317e81d242cceccbccf1c813cdbe14f3bcc54bd2e9fa4a2848b2359e8f5ab3",
+      "receiptTxHash": "0x40dcd18e3f4d638f27c2937283179ce018eb82e62ad91b62b70e5ff9b09cf958",
+      "sepoliaExplorerUrl": "https://sepolia.etherscan.io/tx/0x4d317e81d242cceccbccf1c813cdbe14f3bcc54bd2e9fa4a2848b2359e8f5ab3",
+      "hskExplorerUrl": "https://testnet-explorer.hskchain.net/tx/0x40dcd18e3f4d638f27c2937283179ce018eb82e62ad91b62b70e5ff9b09cf958",
+      "timestamp": "2026-12-01T11:47:53.102Z",
+      "states": [],
+      "sessionCounters": {},
+      "trace": [],
+      "outcome": {
+        "state": "SETTLED",
+        "trace": []
+      }
+    }
+  ]
+}

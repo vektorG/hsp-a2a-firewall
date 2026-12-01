@@ -17,6 +17,7 @@
     "preflight": "tsx scripts/preflight.ts",
     "approve": "tsx scripts/approve.ts",
     "demo-payment": "tsx scripts/demo-payment.ts",
+    "live-batch": "tsx scripts/live-batch.ts",
     "resume": "tsx scripts/resume.ts"
   },
   "dependencies": {

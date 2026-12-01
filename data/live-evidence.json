@@ -4,5 +4,125 @@
   "chainName": "Ethereum Sepolia",
   "receiptTxHash": "0xe8bcf1c8c4bccf605c1acf11126940f6be22123a9414f49f2c80964ca2cf55ed",
   "receiptExplorerUrl": "https://testnet-explorer.hskchain.net/tx/0xe8bcf1c8c4bccf605c1acf11126940f6be22123a9414f49f2c80964ca2cf55ed",
-  "receiptChainName": "HashKey Chain Testnet"
+  "receiptChainName": "HashKey Chain Testnet",
+  "runs": [
+    {
+      "id": "live-legacy-001",
+      "intent": {
+        "merchantName": "kolit_vlom",
+        "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "amountRaw": "unknown",
+        "amountLabel": "original live run",
+        "payTo": "0xb61e063d4E31b8A75716980161172162e8bc4B14",
+        "note": "Original first live run preserved from the legacy evidence fields."
+      },
+      "verdict": "SETTLED",
+      "mode": "live",
+      "paymentTxHash": "0xb1abecfc10be03f229acc5270c7649c43c7d2e24b4aae1d09379a1a0fa522101",
+      "receiptTxHash": "0xe8bcf1c8c4bccf605c1acf11126940f6be22123a9414f49f2c80964ca2cf55ed",
+      "sepoliaExplorerUrl": "https://sepolia.etherscan.io/tx/0xb1abecfc10be03f229acc5270c7649c43c7d2e24b4aae1d09379a1a0fa522101",
+      "hskExplorerUrl": "https://testnet-explorer.hskchain.net/tx/0xe8bcf1c8c4bccf605c1acf11126940f6be22123a9414f49f2c80964ca2cf55ed",
+      "timestamp": "2026-11-29T17:07:03.000Z"
+    },
+    {
+      "id": "live-block-over-max-20261201112903109-05",
+      "intent": {
+        "merchantName": "kolit_vlom",
+        "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "amountRaw": "1000001",
+        "amountLabel": "1.000001 USDC",
+        "payTo": "0xb61e063d4E31b8A75716980161172162e8bc4B14",
+        "note": "Amount is one base unit above maxTxAmount"
+      },
+      "verdict": "POLICY_BLOCKED",
+      "mode": "live",
+      "timestamp": "2026-12-01T11:29:03.120Z"
+    },
+    {
+      "id": "live-block-untrusted-merchant-20261201112903109-06",
+      "intent": {
+        "merchantName": "untrusted_merchant",
+        "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "amountRaw": "1000",
+        "amountLabel": "0.001 USDC",
+        "payTo": "0xb61e063d4E31b8A75716980161172162e8bc4B14",
+        "note": "Merchant is not present in allowedMerchants"
+      },
+      "verdict": "POLICY_BLOCKED",
+      "mode": "live",
+      "timestamp": "2026-12-01T11:29:03.120Z"
+    },
+    {
+      "id": "live-valid-001-20261201112903109-01",
+      "intent": {
+        "merchantName": "kolit_vlom",
+        "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "amountRaw": "1001",
+        "amountLabel": "0.001001 USDC",
+        "payTo": "0xb61e063d4E31b8A75716980161172162e8bc4B14",
+        "note": "Valid micro-payment #1 (on-chain verified after live gateway 10003 timeout)"
+      },
+      "verdict": "SETTLED",
+      "mode": "live",
+      "paymentTxHash": "0x6206313fd9a43b1074a31116eb9d11bf1d9d1b63a0d16b21390f37e203c2fd23",
+      "receiptTxHash": "0x3a88a0273cd5539522dbce72673b2033ff142a9c46aaf32a64f33d2398c91c77",
+      "sepoliaExplorerUrl": "https://sepolia.etherscan.io/tx/0x6206313fd9a43b1074a31116eb9d11bf1d9d1b63a0d16b21390f37e203c2fd23",
+      "hskExplorerUrl": "https://testnet-explorer.hskchain.net/tx/0x3a88a0273cd5539522dbce72673b2033ff142a9c46aaf32a64f33d2398c91c77",
+      "timestamp": "2026-12-01T11:47:39.238Z"
+    },
+    {
+      "id": "live-valid-002-20261201112903109-02",
+      "intent": {
+        "merchantName": "kolit_vlom",
+        "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "amountRaw": "1501",
+        "amountLabel": "0.001501 USDC",
+        "payTo": "0xb61e063d4E31b8A75716980161172162e8bc4B14",
+        "note": "Valid micro-payment #2 (on-chain verified after live gateway 10003 timeout)"
+      },
+      "verdict": "SETTLED",
+      "mode": "live",
+      "paymentTxHash": "0x28b8ca98809692039b3cdf7db41e736920a6fd9678ebf3eb8bb8472a92da2e84",
+      "receiptTxHash": "0xf32915a37f1015350b98270293aef0b5194a86834ebd98eda67e7ddb8cbf21fa",
+      "sepoliaExplorerUrl": "https://sepolia.etherscan.io/tx/0x28b8ca98809692039b3cdf7db41e736920a6fd9678ebf3eb8bb8472a92da2e84",
+      "hskExplorerUrl": "https://testnet-explorer.hskchain.net/tx/0xf32915a37f1015350b98270293aef0b5194a86834ebd98eda67e7ddb8cbf21fa",
+      "timestamp": "2026-12-01T11:47:43.007Z"
+    },
+    {
+      "id": "live-valid-003-20261201112903109-03",
+      "intent": {
+        "merchantName": "kolit_vlom",
+        "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "amountRaw": "2001",
+        "amountLabel": "0.002001 USDC",
+        "payTo": "0xb61e063d4E31b8A75716980161172162e8bc4B14",
+        "note": "Valid micro-payment #3 (on-chain verified after live gateway 10003 timeout)"
+      },
+      "verdict": "SETTLED",
+      "mode": "live",
+      "paymentTxHash": "0x7283f9a08aca1ccd186ec70dc37ee133dccc8a49c975693a617bbbfaa4143177",
+      "receiptTxHash": "0xc39d1acd0bc15e290d2c7713f378868f1d157ab6b2ccc588f38e7e1acde00b1c",
+      "sepoliaExplorerUrl": "https://sepolia.etherscan.io/tx/0x7283f9a08aca1ccd186ec70dc37ee133dccc8a49c975693a617bbbfaa4143177",
+      "hskExplorerUrl": "https://testnet-explorer.hskchain.net/tx/0xc39d1acd0bc15e290d2c7713f378868f1d157ab6b2ccc588f38e7e1acde00b1c",
+      "timestamp": "2026-12-01T11:47:47.566Z"
+    },
+    {
+      "id": "live-valid-004-20261201112903109-04",
+      "intent": {
+        "merchantName": "kolit_vlom",
+        "token": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+        "amountRaw": "2501",
+        "amountLabel": "0.002501 USDC",
+        "payTo": "0xb61e063d4E31b8A75716980161172162e8bc4B14",
+        "note": "Valid micro-payment #4 (on-chain verified after live gateway 10003 timeout)"
+      },
+      "verdict": "SETTLED",
+      "mode": "live",
+      "paymentTxHash": "0x4d317e81d242cceccbccf1c813cdbe14f3bcc54bd2e9fa4a2848b2359e8f5ab3",
+      "receiptTxHash": "0x40dcd18e3f4d638f27c2937283179ce018eb82e62ad91b62b70e5ff9b09cf958",
+      "sepoliaExplorerUrl": "https://sepolia.etherscan.io/tx/0x4d317e81d242cceccbccf1c813cdbe14f3bcc54bd2e9fa4a2848b2359e8f5ab3",
+      "hskExplorerUrl": "https://testnet-explorer.hskchain.net/tx/0x40dcd18e3f4d638f27c2937283179ce018eb82e62ad91b62b70e5ff9b09cf958",
+      "timestamp": "2026-12-01T11:47:53.102Z"
+    }
+  ]
 }
