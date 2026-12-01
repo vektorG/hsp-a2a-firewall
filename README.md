@@ -2,7 +2,7 @@
 
 Deterministic spending guardrails plus a pre-sign EIP-712 cross-check of the payment server for autonomous agent-to-agent payments via HashKey Smart Payment (HSP) MCP.
 
-Demo video: `https://youtu.be/CaIgriUkDW0`
+Demo video: `https://youtu.be/cWjNs361DOA`
 
 ---
 
